@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Công nợ &amp; Doanh thu – An Khánh</title>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#ffffff;--ink:#1f2937;--ink2:#5b6472;--ink3:#8a93a1;--line:#e3e8ef;--grid:#edf0f4;
+    --head:#e8f1fb;--headInk:#1b4f8f;--tab:#eef3f9;
+    --s1:#257de0;--s2:#f47230;--s3:#00b894;--s7:#6a4ce2;--prev:#a3a9b3;
+    --pBlue:#e6f0fb;--pGreen:#e7f6ee;--pAmber:#fff4dc;--pRed:#fdecec;--pViolet:#efebfc;--pAqua:#e2f6f1;
+    --good:#1d7a45;--bad:#b42318;--warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  header{background:var(--head);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;position:sticky;top:0;z-index:20}
+  header h1{margin:0;font-size:17px;color:var(--headInk);flex:1 1 260px}
+  header h1 small{display:block;font-weight:400;font-size:12px;color:var(--ink2)}
+  .ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .ctrl label{font-size:12px;color:var(--ink2)}
+  .ctrl input[type=date]{padding:5px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit;color:var(--ink)}
+  .btn:hover{background:#f3f6fa}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:none;padding:5px 11px;cursor:pointer;font:inherit;color:var(--ink2)}
+  .seg button.on{background:var(--pBlue);color:var(--headInk);font-weight:600}
+  nav{display:flex;gap:4px;padding:10px 20px 0;max-width:1400px;margin:0 auto}
+  nav button{border:1px solid var(--line);border-bottom:0;background:var(--tab);padding:8px 16px;border-radius:9px 9px 0 0;cursor:pointer;font:inherit;color:var(--ink2)}
+  nav button.on{background:var(--card);color:var(--ink);font-weight:600}
+  main{max-width:1400px;margin:0 auto;padding:0 20px 40px}
+  .tab{display:none;background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px}
+  .tab.on{display:block}
+  h2{font-size:15px;margin:22px 0 8px} h2:first-child{margin-top:0}
+  .sub{color:var(--ink2);font-size:12px;font-weight:400}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .kpi{border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+  .kpi .l{font-size:12px;color:var(--ink2)} .kpi .v{font-size:22px;font-weight:650;margin:2px 0;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:12px;color:var(--ink2)}
+  .c-blue{background:var(--pBlue)} .c-green{background:var(--pGreen)} .c-amber{background:var(--pAmber)} .c-red{background:var(--pRed)} .c-violet{background:var(--pViolet)} .c-aqua{background:var(--pAqua)}
+  .up{color:var(--good);font-weight:600} .down{color:var(--bad);font-weight:600}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:16px;margin-top:16px}
+  .panel{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+  .panel h3{margin:0 0 4px;font-size:14px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:2px 0 6px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+  .legend i.dash{height:0;border-top:2px dashed var(--prev);border-radius:0;vertical-align:3px}
+  .chart{width:100%;position:relative}
+  .chart svg{display:block;width:100%;overflow:visible}
+  .chart text{font:11px "Segoe UI",system-ui,sans-serif;fill:var(--ink2)}
+  #tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(20,30,50,.12);border-radius:8px;padding:7px 10px;font-size:12px;z-index:50;display:none;min-width:150px}
+  #tip b{display:block;margin-bottom:3px}
+  #tip .r{display:flex;justify-content:space-between;gap:14px} #tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .tbl{overflow:auto;max-height:620px;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:6px 9px;border-bottom:1px solid var(--grid);white-space:nowrap}
+  th{position:sticky;top:0;background:#f3f6fa;font-weight:600;text-align:left;cursor:pointer;z-index:1;user-select:none}
+  th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+  td.wrap{white-space:normal;min-width:220px}
+  tbody tr:hover{background:#f7faff}
+  tbody tr.click{cursor:pointer}
+  tfoot td{position:sticky;bottom:0;background:#f3f6fa;font-weight:650}
+  th .ar{color:var(--ink3);font-size:10px}
+  .neg{color:var(--s7)} .muted{color:var(--ink3)}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+  .tools input[type=search]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;min-width:240px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .tag.red{background:var(--pRed);color:var(--bad)} .tag.amber{background:var(--pAmber);color:var(--warn)} .tag.green{background:var(--pGreen);color:var(--good)}
+  .note{font-size:12px;color:var(--ink2);margin-top:8px}
+  /* Khóa */
+  #lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100}
+  #lock .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px;width:min(420px,92vw);box-shadow:0 10px 30px rgba(20,30,50,.08)}
+  #lock h2{margin:0 0 4px;font-size:18px;color:var(--headInk)}
+  #lock input[type=password]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;margin:12px 0 8px}
+  #lock button{width:100%;background:var(--s1);color:#fff;border:0;border-radius:8px;padding:10px;font-size:15px;cursor:pointer}
+  #lock .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+  /* Chi tiết khách */
+  #dlg{position:fixed;inset:0;background:rgba(20,30,50,.35);display:none;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:40px 12px}
+  #dlg .box{background:#fff;border-radius:12px;padding:18px 20px;width:min(900px,100%)}
+  #dlg .hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .hidden{display:none!important}
+  .printhead{display:none}
+  @media print{
+    header .ctrl,nav,.tools,.noprint{display:none!important}
+    header{position:static;background:#fff}
+    body{background:#fff}
+    .tab{border:0;padding:0}
+    .tbl{max-height:none;overflow:visible;border:0}
+    th{position:static} tfoot td{position:static}
+    .printhead{display:block}
+  }
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box">
+    <h2>Dashboard công nợ &amp; doanh thu</h2>
+    <div class="sub">Công ty CP Xây dựng An Khánh Ninh Thuận · dữ liệu đã mã hóa</div>
+    <div id="lockFile" class="hidden" style="margin-top:12px">
+      <div class="sub">Không tải được data.enc từ máy chủ. Chọn file data.enc trên máy:</div>
+      <input id="encFile" type="file" accept=".enc" style="margin-top:6px">
+    </div>
+    <input id="pw" type="password" placeholder="Mật khẩu" autocomplete="current-password">
+    <label class="sub"><input id="remember" type="checkbox" checked> Nhớ mật khẩu đến khi đóng trình duyệt</label>
+    <button id="unlock" style="margin-top:12px">Mở dashboard</button>
+    <div class="err" id="lockErr"></div>
+  </div>
+</div>
+
+<header>
+  <h1>Công nợ &amp; Doanh thu — An Khánh<small id="dataInfo"></small></h1>
+  <div class="ctrl">
+    <label for="dPick">Ngày báo cáo</label>
+    <button class="btn" id="dPrev" title="Ngày có số liệu trước">‹</button>
+    <input type="date" id="dPick">
+    <button class="btn" id="dNext" title="Ngày có số liệu sau">›</button>
+    <button class="btn" id="dLast">Mới nhất</button>
+  </div>
+  <div class="ctrl">
+    <label>Doanh thu</label>
+    <div class="seg" id="taxSeg"><button data-v="s" class="on">Sau thuế</button><button data-v="t">Trước thuế</button></div>
+    <button class="btn" id="lockBtn" title="Khóa lại">Khóa</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-t="tq" class="on">Tổng quan</button>
+  <button data-t="cn">Công nợ</button>
+  <button data-t="dt">Doanh thu</button>
+  <button data-t="bc">Báo cáo ngày</button>
+</nav>
+
+<main>
+  <section class="tab on" id="t-tq"></section>
+  <section class="tab" id="t-cn"></section>
+  <section class="tab" id="t-dt"></section>
+  <section class="tab" id="t-bc"></section>
+</main>
+
+<div id="dlg"><div class="box" id="dlgBox"></div></div>
+<div id="tip"></div>
+
+<script id="crypto">
+const AKC = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  async function key(pw, salt, it) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+  async function pipe(u8, Stream, fmt) { const s = new Blob([u8]).stream().pipeThrough(new Stream(fmt)); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  async function decrypt(text, pw) {
+    const o = JSON.parse(text);
+    const k = await key(pw, unb64(o.salt), o.it);
+    let data = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, k, unb64(o.ct)));
+    if (o.gz) data = await pipe(data, DecompressionStream, 'gzip');
+    return JSON.parse(dec.decode(data));
+  }
+  return { decrypt };
+})();
+</script>
+
+<script>
+/* ================= Tiện ích ================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Math.round(n || 0).toLocaleString('vi-VN');
+const fmt1 = n => (n || 0).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+const fmtTy = n => (n / 1e9).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' tỷ';
+function fmtShort(n) {
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: a >= 1e10 ? 1 : 2 }) + ' tỷ';
+  if (a >= 1e6) return (n / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 0 }) + ' tr';
+  return fmt(n);
+}
+const pct = x => (x * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%';
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const vnd = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '—';
+const dnum = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
+const addDays = (d, n) => new Date((dnum(d) + n) * 864e5).toISOString().slice(0, 10);
+const ymOf = d => d.slice(0, 7);
+const prevYM = ym => { let y = +ym.slice(0, 4), m = +ym.slice(5, 7) - 1; if (m === 0) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+const lastDay = ym => new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate();
+const thang = ym => 'T' + (+ym.slice(5, 7)) + '/' + ym.slice(0, 4);
+function delta(cur, prev) {
+  if (!prev) return '<span class="muted">—</span>';
+  const x = (cur - prev) / Math.abs(prev);
+  return `<span class="${x >= 0 ? 'up' : 'down'}">${x >= 0 ? '▲' : '▼'} ${pct(Math.abs(x))}</span>`;
+}
+
+/* ================= Dữ liệu ================= */
+const COL = { s1: '#257de0', s2: '#f47230', s3: '#00b894', s7: '#6a4ce2', prev: '#a3a9b3' };
+let M, D, K, S, F, BYK;
+const NONPROD = new Set(['A00', 'CT']);
+const st = { tab: 'tq', d: null, tax: 's', cnView: 'no', q: '', sorts: {} };
+const dtv = f => st.tax === 's' ? f.dts : f.dtt;
+const taxName = () => st.tax === 's' ? 'sau thuế' : 'trước thuế';
+const isProd = f => !NONPROD.has(S[f.s].c) && (f.m3 > 0 || f.dts !== 0);
+
+function loadModel(m) {
+  M = m; D = m.dates;
+  K = m.kh.map(([c, n, t, inCN], i) => ({ i, c, n: n || c, t, inCN }));
+  S = m.sp.map(([c, n]) => ({ c, n: n || c }));
+  F = m.f.map(a => ({ d: D[a[0]], k: a[1], s: a[2], l: a[3], m3: a[4], dtt: a[5], dts: a[6], thu: a[7], ct: a[8], ch: a[9] }));
+  BYK = K.map(() => []);
+  F.forEach(f => BYK[f.k].push(f));
+  st.d = D[D.length - 1];
+  $('dataInfo').textContent = `Số liệu đến ${vnd(D[D.length - 1])} · xuất lúc ${M.xuat || '—'} · ${K.filter(k => k.inCN).length} khách công nợ`;
+  const p = $('dPick'); p.min = D[0]; p.max = D[D.length - 1];
+  render();
+}
+
+/* Tồn công nợ (sau thuế): tồn cuối 2025 + Σ(DT sau thuế − thanh toán − cấn trừ) */
+function balances(test) {
+  const b = new Float64Array(K.length);
+  K.forEach((k, i) => b[i] = k.t);
+  for (const f of F) if (test(f.d)) b[f.k] += f.dts - f.thu - f.ct;
+  return b;
+}
+function aging(k, d, bal) {
+  const b = [0, 0, 0, 0]; let rem = bal; const arr = BYK[k];
+  for (let i = arr.length - 1; i >= 0 && rem > 0; i--) {
+    const f = arr[i]; if (f.d > d || f.dts <= 0) continue;
+    const a = Math.min(rem, f.dts); rem -= a;
+    const age = dnum(d) - dnum(f.d);
+    b[age <= 30 ? 0 : age <= 60 ? 1 : age <= 90 ? 2 : 3] += a;
+  }
+  if (rem > 0) b[3] += rem;   // phần còn lại thuộc nợ cũ (từ 2025)
+  return b;
+}
+function lastPay(k, d) { let r = null; for (const f of BYK[k]) if (f.d <= d && f.thu > 0) r = f.d; return r; }
+function lastBuy(k, d) { let r = null; for (const f of BYK[k]) if (f.d <= d && f.m3 > 0) r = f.d; return r; }
+function avgDaily(k, d) { const from = addDays(d, -29); let s = 0; for (const f of BYK[k]) if (f.d >= from && f.d <= d) s += f.dts; return s / 30; }
+
+/* Số liệu công nợ của tất cả khách tại ngày d */
+function cnRows(d) {
+  const ms = d.slice(0, 8) + '01';
+  const R = K.map(k => ({ k: k.i, c: k.c, n: k.n, inCN: k.inCN, open: k.t, ps: 0, tt: 0, ct: 0, dtY: 0, m3Y: 0, thuY: 0 }));
+  const y = d.slice(0, 4);
+  for (const f of F) {
+    if (f.d > d) continue;
+    const r = R[f.k];
+    if (f.d < ms) r.open += f.dts - f.thu - f.ct;
+    else { r.ps += f.dts; r.tt += f.thu; r.ct += f.ct; }
+    if (f.d.slice(0, 4) === y) { r.dtY += dtv(f); r.m3Y += f.m3; r.thuY += f.thu; }
+  }
+  R.forEach(r => r.close = r.open + r.ps - r.tt - r.ct);
+  return R;
+}
+
+/* ================= Biểu đồ SVG ================= */
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceMax(v, n = 4) {
+  if (v <= 0) return { max: 1, step: 1 };
+  const raw = v / n, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  return { max: Math.ceil(v / step) * step, step };
+}
+function barPath(x, yTop, w, y0) {
+  const h = y0 - yTop; if (h <= 0.5) return `M${x},${y0}h${w}`;
+  const r = Math.min(4, h, w / 2);
+  return `M${x},${y0}V${yTop + r}Q${x},${yTop} ${x + r},${yTop}H${x + w - r}Q${x + w},${yTop} ${x + w},${yTop + r}V${y0}Z`;
+}
+const tip = $('tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.style.display = 'none';
+const tipRow = (color, name, val, dash) => `<div class="r"><span>${dash ? '<i style="background:none;border-top:2px dashed ' + color + ';height:0;border-radius:0;vertical-align:3px"></i>' : '<i style="background:' + color + '"></i>'}${esc(name)}</span><b style="margin:0">${val}</b></div>`;
+function legend(series) { return '<div class="legend">' + series.map(s => `<span><i class="${s.dash ? 'dash' : ''}" style="${s.dash ? '' : 'background:' + s.color}"></i>${esc(s.name)}</span>`).join('') + '</div>'; }
+
+function axes(svg, W, H, m, ymax, step, fmtA) {
+  for (let v = 0; v <= ymax + 1e-9; v += step) {
+    const y = m.t + (H - m.t - m.b) * (1 - v / ymax);
+    el('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? '#c9d1dc' : '#edf0f4', 'stroke-width': 1 }, svg);
+    const t = el('text', { x: m.l - 6, y: y + 4, 'text-anchor': 'end' }, svg); t.textContent = fmtA(v);
+  }
+}
+
+function barChart(host, { cats, series, fmtV = fmt, fmtA = fmtShort, H = 260 }) {
+  host.innerHTML = legend(series) + '<div class="chart"></div>';
+  const box = host.querySelector('.chart'), W = Math.max(320, box.clientWidth || 600);
+  const m = { l: 58, r: 10, t: 10, b: 26 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, box);
+  const vmax = Math.max(0, ...series.flatMap(s => s.values));
+  const { max, step } = niceMax(vmax);
+  axes(svg, W, H, m, max, step, fmtA);
+  const gw = (W - m.l - m.r) / cats.length, y0 = H - m.b;
+  const bw = Math.max(4, Math.min(26, (gw * 0.72 - 2 * (series.length - 1)) / series.length));
+  const hl = el('rect', { y: m.t, height: y0 - m.t, width: gw, fill: '#f2f6fb', opacity: 0 }, svg);
+  cats.forEach((c, i) => {
+    const gx = m.l + gw * i, total = series.length * bw + 2 * (series.length - 1), x0 = gx + (gw - total) / 2;
+    series.forEach((s, j) => {
+      const v = s.values[i]; if (!v) return;
+      const yTop = m.t + (y0 - m.t) * (1 - Math.max(0, v) / max);
+      el('path', { d: barPath(x0 + j * (bw + 2), yTop, bw, y0), fill: s.color }, svg);
+    });
+    const t = el('text', { x: gx + gw / 2, y: H - 8, 'text-anchor': 'middle' }, svg); t.textContent = c;
+    const hit = el('rect', { x: gx, y: m.t, width: gw, height: y0 - m.t, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', e => { hl.setAttribute('x', gx); hl.setAttribute('opacity', 1); showTip(e, `<b>${esc(c)}</b>` + series.map(s => tipRow(s.color, s.name, fmtV(s.values[i]))).join('')); });
+    hit.addEventListener('mouseleave', () => { hl.setAttribute('opacity', 0); hideTip(); });
+  });
+  svg.insertBefore(hl, svg.querySelector('path'));
+}
+
+function lineChart(host, { xs, xlab, series, fmtV = fmt, fmtA = fmtShort, H = 260, title = i => xs[i] }) {
+  host.innerHTML = legend(series) + '<div class="chart"></div>';
+  const box = host.querySelector('.chart'), W = Math.max(320, box.clientWidth || 600);
+  const m = { l: 58, r: 14, t: 10, b: 26 };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, box);
+  const vals = series.flatMap(s => s.values.filter(v => v != null));
+  const { max, step } = niceMax(Math.max(0, ...vals));
+  axes(svg, W, H, m, max, step, fmtA);
+  const y0 = H - m.b, pw = W - m.l - m.r, sx = i => m.l + (xs.length === 1 ? pw / 2 : pw * i / (xs.length - 1));
+  const sy = v => m.t + (y0 - m.t) * (1 - v / max);
+  const every = Math.ceil(xs.length / Math.max(2, Math.floor(pw / 46)));
+  xs.forEach((x, i) => { if (i % every === 0 || i === xs.length - 1) { const t = el('text', { x: sx(i), y: H - 8, 'text-anchor': 'middle' }, svg); t.textContent = xlab ? xlab(x, i) : x; } });
+  series.forEach(s => {
+    let d = '', pen = false;
+    s.values.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(v).toFixed(1); pen = true; });
+    el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash ? '5 4' : 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    if (s.endLabel) {
+      let li = -1; s.values.forEach((v, i) => { if (v != null) li = i; });
+      if (li >= 0) el('circle', { cx: sx(li), cy: sy(s.values[li]), r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, svg);
+    }
+  });
+  const cross = el('line', { y1: m.t, y2: y0, stroke: '#b8c2cf', 'stroke-width': 1, opacity: 0 }, svg);
+  const dots = series.map(s => el('circle', { r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2, opacity: 0 }, svg));
+  const hit = el('rect', { x: m.l, y: m.t, width: pw, height: y0 - m.t, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round((px - m.l) / (pw / Math.max(1, xs.length - 1)))));
+    cross.setAttribute('x1', sx(i)); cross.setAttribute('x2', sx(i)); cross.setAttribute('opacity', 1);
+    series.forEach((s, j) => { const v = s.values[i]; if (v == null) dots[j].setAttribute('opacity', 0); else { dots[j].setAttribute('cx', sx(i)); dots[j].setAttribute('cy', sy(v)); dots[j].setAttribute('opacity', 1); } });
+    showTip(e, `<b>${esc(title(i))}</b>` + series.map(s => tipRow(s.color, s.name, s.values[i] == null ? '—' : fmtV(s.values[i]), s.dash)).join(''));
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); dots.forEach(d => d.setAttribute('opacity', 0)); hideTip(); });
+}
+
+function hbarChart(host, { labels, values, color, fmtV = fmtShort, fmtTip = fmt, extra = () => '' }) {
+  host.innerHTML = '<div class="chart"></div>';
+  const box = host.querySelector('.chart'), W = Math.max(320, box.clientWidth || 600);
+  const rowH = 26, m = { l: 150, r: 70, t: 4, b: 4 }, H = m.t + m.b + rowH * labels.length;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H }, box);
+  const max = Math.max(1, ...values), pw = W - m.l - m.r, total = values.reduce((a, b) => a + b, 0);
+  labels.forEach((lb, i) => {
+    const y = m.t + i * rowH, w = pw * Math.max(0, values[i]) / max, bh = 14;
+    const t = el('text', { x: m.l - 8, y: y + rowH / 2 + 4, 'text-anchor': 'end' }, svg); t.textContent = lb.length > 24 ? lb.slice(0, 23) + '…' : lb;
+    if (w > 0) { const r = Math.min(4, w / 2, bh / 2); el('path', { d: `M${m.l},${y + (rowH - bh) / 2}H${m.l + w - r}Q${m.l + w},${y + (rowH - bh) / 2} ${m.l + w},${y + (rowH - bh) / 2 + r}V${y + (rowH + bh) / 2 - r}Q${m.l + w},${y + (rowH + bh) / 2} ${m.l + w - r},${y + (rowH + bh) / 2}H${m.l}Z`, fill: color }, svg); }
+    const v = el('text', { x: m.l + w + 6, y: y + rowH / 2 + 4, style: 'fill:#1f2937' }, svg); v.textContent = fmtV(values[i]);
+    const hit = el('rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', e => showTip(e, `<b>${esc(lb)}</b>` + tipRow(color, 'Giá trị', fmtTip(values[i])) + `<div class="r"><span>Tỷ trọng</span><b style="margin:0">${pct(values[i] / (total || 1))}</b></div>` + extra(i)));
+    hit.addEventListener('mouseleave', hideTip);
+  });
+}
+
+/* ================= Bảng ================= */
+function tableHTML(id, cols, rows, opt = {}) {
+  const s = st.sorts[id] || opt.sort || null;
+  if (s) { const c = cols.find(c => c.k === s.k); if (c) rows = rows.slice().sort((a, b) => { const x = a[s.k], y = b[s.k]; if (x == null) return 1; if (y == null) return -1; return (c.num ? x - y : String(x).localeCompare(String(y), 'vi')) * s.dir; }); }
+  let h = `<div class="tbl"><table id="${id}"><thead><tr>` + cols.map(c => `<th class="${c.num ? 'n' : ''}" data-k="${c.k}">${c.label}${s && s.k === c.k ? ' <span class="ar">' + (s.dir > 0 ? '▲' : '▼') + '</span>' : ''}</th>`).join('') + '</tr></thead><tbody>';
+  h += rows.map(r => `<tr class="${opt.click ? 'click' : ''}" data-i="${r._i != null ? r._i : ''}">` + cols.map(c => { const v = r[c.k]; const txt = c.f ? c.f(v, r) : (c.num ? fmt(v) : esc(v)); return `<td class="${c.num ? 'n' : ''} ${c.cls || ''}">${txt}</td>`; }).join('') + '</tr>').join('');
+  if (!rows.length) h += `<tr><td colspan="${cols.length}" class="muted">Không có dòng nào.</td></tr>`;
+  h += '</tbody>';
+  if (opt.foot) h += '<tfoot><tr>' + cols.map((c, i) => `<td class="${c.num ? 'n' : ''}">${i === 0 ? 'Cộng' : (opt.foot[c.k] != null ? (c.f ? c.f(opt.foot[c.k], {}) : fmt(opt.foot[c.k])) : '')}</td>`).join('') + '</tr></tfoot>';
+  return h + '</table></div>';
+}
+function bindTable(id, cols, rerender, onClick) {
+  const t = $(id); if (!t) return;
+  t.querySelectorAll('th').forEach(th => th.onclick = () => {
+    const k = th.dataset.k, c = cols.find(c => c.k === k), cur = st.sorts[id];
+    st.sorts[id] = { k, dir: cur && cur.k === k ? -cur.dir : (c.num ? -1 : 1) }; rerender();
+  });
+  if (onClick) t.querySelectorAll('tbody tr.click').forEach(tr => tr.onclick = () => tr.dataset.i !== '' && onClick(+tr.dataset.i));
+}
+function copyTable(id) {
+  const t = $(id); if (!t) return;
+  const txt = [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(td => td.innerText.replace(/[▲▼]/g, '').trim().replace(/\./g, '').replace(/\t/g, ' ')).join('\t')).join('\n');
+  navigator.clipboard.writeText(txt).then(() => alert('Đã sao chép bảng. Dán (Ctrl+V) vào Excel.'), () => alert('Trình duyệt không cho sao chép.'));
+}
+
+/* ================= TỔNG QUAN ================= */
+function renderTQ() {
+  const d = st.d, ym = ymOf(d), y = d.slice(0, 4), day = +d.slice(8, 10);
+  const pym = prevYM(ym), pEnd = pym + '-' + String(Math.min(day, lastDay(pym))).padStart(2, '0');
+  let dtM = 0, dtP = 0, dtY = 0, thuM = 0, ctM = 0, thuP = 0;
+  for (const f of F) {
+    if (f.d > d) continue;
+    const fm = f.d.slice(0, 7);
+    if (fm === ym) { dtM += dtv(f); thuM += f.thu; ctM += f.ct; }
+    if (fm === pym && f.d <= pEnd) { dtP += dtv(f); thuP += f.thu; }
+    if (f.d.slice(0, 4) === y) dtY += dtv(f);
+  }
+  const bal = balances(x => x <= d);
+  let no = 0, nNo = 0, tt = 0, nTt = 0, qh = 0;
+  K.forEach(k => { if (!k.inCN) return; const b = bal[k.i]; if (b > 1000) { no += b; nNo++; const a = aging(k.i, d, b); qh += a[2] + a[3]; } else if (b < -1000) { tt -= b; nTt++; } });
+
+  let h = `<div class="kpis">
+    <div class="kpi c-blue"><div class="l">Doanh thu ${thang(ym)} (đến ${vnd(d).slice(0, 5)}, ${taxName()})</div><div class="v">${fmtTy(dtM)}</div><div class="s">${delta(dtM, dtP)} so cùng kỳ ${thang(pym)} (${fmtTy(dtP)})</div></div>
+    <div class="kpi c-blue"><div class="l">Doanh thu lũy kế năm ${y}</div><div class="v">${fmtTy(dtY)}</div><div class="s">${taxName()}, đến ${vnd(d)}</div></div>
+    <div class="kpi c-amber"><div class="l">Tiền thu ${thang(ym)}</div><div class="v">${fmtTy(thuM)}</div><div class="s">${delta(thuM, thuP)} so cùng kỳ · cấn trừ ${fmtShort(ctM)}</div></div>
+    <div class="kpi c-violet"><div class="l">Khách đang nợ</div><div class="v">${fmtTy(no)}</div><div class="s">${nNo} khách · nợ trên 60 ngày ≈ ${fmtShort(qh)}</div></div>
+    <div class="kpi c-aqua"><div class="l">Khách đã trả trước (còn phải giao hàng)</div><div class="v">${fmtTy(tt)}</div><div class="s">${nTt} khách</div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Doanh thu và tiền thu theo tháng <span class="sub">năm ${y}, tháng ${+ym.slice(5)} tính đến ${vnd(d).slice(0, 5)}</span></h3><div id="cA"></div></div>
+    <div class="panel"><h3>Doanh thu lũy kế trong tháng <span class="sub">${thang(ym)} so với ${thang(pym)}</span></h3><div id="cB"></div></div>
+    <div class="panel"><h3>Công nợ cuối tháng <span class="sub">khách đang nợ và khách trả trước</span></h3><div id="cC"></div></div>
+    <div class="panel"><h3>Doanh thu theo sản phẩm <span class="sub">${thang(ym)} đến ${vnd(d).slice(0, 5)}, ${taxName()}</span></h3><div id="cD"></div></div>
+  </div>
+  <div class="note">Công nợ chỉ tính ${K.filter(k => k.inCN).length} khách có trong sheet CONGNO; khách bán lẻ ngoài danh sách chỉ tính vào doanh thu. “Nợ trên 60 ngày” ước tính theo nguyên tắc tiền trả vào trừ hóa đơn cũ nhất trước (FIFO).</div>`;
+  $('t-tq').innerHTML = h;
+
+  // A: theo tháng
+  const months = []; for (let i = 1; i <= +ym.slice(5); i++) months.push(y + '-' + String(i).padStart(2, '0'));
+  const A1 = months.map(() => 0), A2 = months.map(() => 0);
+  for (const f of F) { if (f.d > d || f.d.slice(0, 4) !== y) continue; const i = +f.d.slice(5, 7) - 1; A1[i] += dtv(f); A2[i] += f.thu; }
+  barChart($('cA'), { cats: months.map(m => 'T' + (+m.slice(5))), series: [{ name: 'Doanh thu ' + taxName(), color: COL.s1, values: A1 }, { name: 'Tiền thu', color: COL.s2, values: A2 }] });
+
+  // B: lũy kế ngày
+  const nd = Math.max(lastDay(ym), lastDay(pym)), cur = Array(nd).fill(null), prv = Array(nd).fill(null);
+  const dc = Array(nd).fill(0), dp = Array(nd).fill(0);
+  for (const f of F) { const fm = f.d.slice(0, 7); if (fm === ym && f.d <= d) dc[+f.d.slice(8) - 1] += dtv(f); else if (fm === pym) dp[+f.d.slice(8) - 1] += dtv(f); }
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < nd; i++) { if (i < day) { s1 += dc[i]; cur[i] = s1; } if (i < lastDay(pym)) { s2 += dp[i]; prv[i] = s2; } }
+  lineChart($('cB'), { xs: [...Array(nd).keys()].map(i => i + 1), xlab: x => x, title: i => 'Ngày ' + (i + 1), series: [{ name: thang(ym), color: COL.s1, values: cur, endLabel: true }, { name: thang(pym), color: COL.prev, values: prv, dash: true }] });
+
+  // C: công nợ cuối tháng
+  const run = new Float64Array(K.length); K.forEach(k => run[k.i] = k.t);
+  const C1 = [], C2 = []; let fi = 0;
+  months.forEach((mo, i) => {
+    const cut = i === months.length - 1 ? d : mo + '-' + String(lastDay(mo)).padStart(2, '0');
+    while (fi < F.length && F[fi].d <= cut) { const f = F[fi++]; run[f.k] += f.dts - f.thu - f.ct; }
+    let p = 0, n = 0; K.forEach(k => { if (!k.inCN) return; const b = run[k.i]; if (b > 1000) p += b; else if (b < -1000) n -= b; });
+    C1.push(p); C2.push(n);
+  });
+  lineChart($('cC'), { xs: months, xlab: m => 'T' + (+m.slice(5)), title: i => i === months.length - 1 ? 'Đến ' + vnd(d) : 'Cuối ' + thang(months[i]), series: [{ name: 'Khách đang nợ', color: COL.s7, values: C1, endLabel: true }, { name: 'Khách trả trước', color: COL.s3, values: C2, endLabel: true }] });
+
+  // D: sản phẩm
+  const bySp = new Map();
+  for (const f of F) { if (f.d.slice(0, 7) !== ym || f.d > d || !isProd(f)) continue; const a = bySp.get(f.s) || [0, 0]; a[0] += dtv(f); a[1] += f.m3; bySp.set(f.s, a); }
+  const sp = [...bySp.entries()].sort((a, b) => b[1][0] - a[1][0]);
+  hbarChart($('cD'), { labels: sp.map(([s]) => S[s].n), values: sp.map(([, a]) => a[0]), color: COL.s1, extra: i => `<div class="r"><span>Khối lượng</span><b style="margin:0">${fmt1(sp[i][1][1])} m³</b></div>` });
+}
+
+/* ================= CÔNG NỢ ================= */
+function renderCN() {
+  const d = st.d, R = cnRows(d), q = norm(st.q).trim();
+  const match = r => !q || norm(r.c).includes(q) || norm(r.n).includes(q);
+  let rows, cols, tiles = '';
+  const base = [
+    { k: 'c', label: 'Mã KH' }, { k: 'n', label: 'Tên khách hàng', cls: 'wrap' },
+    { k: 'open', label: 'Tồn đầu tháng', num: true }, { k: 'ps', label: 'Phát sinh', num: true },
+    { k: 'tt', label: 'Thanh toán', num: true }, { k: 'ct', label: 'Cấn trừ', num: true }];
+  const neg = v => `<span class="${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
+  if (st.cnView === 'no') {
+    rows = R.filter(r => r.inCN && r.close > 1000).map(r => {
+      const a = aging(r.k, d, r.close), lp = lastPay(r.k, d);
+      return { ...r, _i: r.k, a0: a[0], a1: a[1], a2: a[2], a3: a[3], lp, lpDays: lp ? dnum(d) - dnum(lp) : null };
+    });
+    cols = [...base, { k: 'close', label: 'Còn nợ', num: true, f: v => '<b>' + fmt(v) + '</b>' },
+      { k: 'lp', label: 'TT gần nhất', f: v => vnd(v) }, { k: 'lpDays', label: 'Số ngày', num: true, f: v => v == null ? '—' : (v > 30 ? `<span class="tag ${v > 60 ? 'red' : 'amber'}">${v}</span>` : v) },
+      { k: 'a0', label: '0–30 ngày', num: true }, { k: 'a1', label: '31–60', num: true }, { k: 'a2', label: '61–90', num: true }, { k: 'a3', label: '>90 / nợ cũ', num: true }];
+    const sum = k => rows.reduce((s, r) => s + r[k], 0);
+    tiles = `<div class="kpis">
+      <div class="kpi c-violet"><div class="l">Tổng khách đang nợ</div><div class="v">${fmtTy(sum('close'))}</div><div class="s">${rows.length} khách</div></div>
+      <div class="kpi c-green"><div class="l">Nợ 0–30 ngày</div><div class="v">${fmtShort(sum('a0'))}</div></div>
+      <div class="kpi c-amber"><div class="l">Nợ 31–60 ngày</div><div class="v">${fmtShort(sum('a1'))}</div></div>
+      <div class="kpi c-red"><div class="l">Nợ trên 60 ngày</div><div class="v">${fmtShort(sum('a2') + sum('a3'))}</div><div class="s">61–90: ${fmtShort(sum('a2'))} · >90: ${fmtShort(sum('a3'))}</div></div></div>`;
+    rows = rows.filter(match);
+  } else if (st.cnView === 'tt') {
+    rows = R.filter(r => r.inCN && r.close < -1000).map(r => {
+      const avg = avgDaily(r.k, d), con = -r.close;
+      return { ...r, _i: r.k, con, avg, days: avg > 0 ? con / avg : null, lb: lastBuy(r.k, d) };
+    });
+    cols = [...base, { k: 'con', label: 'Tiền trả trước còn lại', num: true, f: v => '<b>' + fmt(v) + '</b>' },
+      { k: 'avg', label: 'Lấy hàng BQ/ngày (30 ngày)', num: true }, { k: 'days', label: 'Đủ lấy thêm ~ngày', num: true, f: v => v == null ? '<span class="muted">không lấy hàng</span>' : (v < 7 ? `<span class="tag red">${fmt(v)}</span>` : v < 15 ? `<span class="tag amber">${fmt(v)}</span>` : v > 365 ? '> 1 năm' : fmt(v)) },
+      { k: 'lb', label: 'Lấy hàng gần nhất', f: v => vnd(v) }];
+    const sum = rows.reduce((s, r) => s + r.con, 0), low = rows.filter(r => r.days != null && r.days < 7);
+    tiles = `<div class="kpis">
+      <div class="kpi c-aqua"><div class="l">Tổng tiền khách trả trước</div><div class="v">${fmtTy(sum)}</div><div class="s">${rows.length} khách — An Khánh còn phải giao hàng</div></div>
+      <div class="kpi c-red"><div class="l">Sắp hết tiền trả trước (&lt; 7 ngày)</div><div class="v">${low.length} khách</div><div class="s">${esc(low.slice(0, 4).map(r => r.c).join(', '))}${low.length > 4 ? '…' : ''}</div></div>
+      <div class="kpi c-amber"><div class="l">Trả trước nhưng 30 ngày không lấy hàng</div><div class="v">${rows.filter(r => r.days == null).length} khách</div><div class="s">${fmtShort(rows.filter(r => r.days == null).reduce((s, r) => s + r.con, 0))}</div></div></div>`;
+    rows = rows.filter(match);
+  } else if (st.cnView === 'all') {
+    rows = R.filter(r => r.inCN && (Math.abs(r.close) > 1000 || Math.abs(r.open) > 1000 || r.ps || r.tt)).map(r => ({ ...r, _i: r.k, lp: lastPay(r.k, d) })).filter(match);
+    cols = [...base.map(c => c.k === 'open' ? { ...c, f: neg } : c), { k: 'close', label: 'Tồn đến ngày (âm = trả trước)', num: true, f: v => '<b>' + neg(v) + '</b>' }, { k: 'lp', label: 'TT gần nhất', f: v => vnd(v) }];
+  } else {
+    rows = R.filter(r => !r.inCN && (r.dtY || r.m3Y)).map(r => ({ ...r, _i: r.k, lb: lastBuy(r.k, d) })).filter(match);
+    cols = [{ k: 'c', label: 'Mã KH' }, { k: 'n', label: 'Tên khách hàng', cls: 'wrap' }, { k: 'm3Y', label: 'Khối lượng năm (m³)', num: true, f: v => fmt1(v) },
+      { k: 'dtY', label: 'Doanh thu năm (' + taxName() + ')', num: true }, { k: 'thuY', label: 'Tiền thu ghi nhận', num: true }, { k: 'lb', label: 'Lấy hàng gần nhất', f: v => vnd(v) }];
+    tiles = `<div class="note" style="margin-bottom:8px">Các mã này có trong TongHop nhưng chưa có trong sheet CONGNO (chủ yếu bán lẻ). Nếu mã nào thực ra là khách công nợ, thêm vào sheet CONGNO để dashboard tính công nợ.</div>`;
+  }
+  const foot = {}; cols.forEach(c => { if (c.num && !['lpDays', 'days', 'avg'].includes(c.k)) foot[c.k] = rows.reduce((s, r) => s + (r[c.k] || 0), 0); });
+  const defSort = { no: { k: 'close', dir: -1 }, tt: { k: 'con', dir: -1 }, all: { k: 'close', dir: -1 }, bl: { k: 'dtY', dir: -1 } }[st.cnView];
+  const id = 'tb-cn-' + st.cnView;
+  $('t-cn').innerHTML = `<h2>Công nợ khách hàng đến ngày ${vnd(d)} <span class="sub">số liệu sau thuế; phát sinh / thanh toán tính từ đầu ${thang(ymOf(d))} đến ngày báo cáo</span></h2>
+    ${tiles}
+    <div class="tools">
+      <div class="seg" id="cnSeg">${[['no', 'Khách đang nợ'], ['tt', 'Khách trả trước'], ['all', 'Tất cả khách công nợ'], ['bl', 'Bán lẻ / ngoài danh sách']].map(([v, l]) => `<button data-v="${v}" class="${st.cnView === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <input type="search" id="cnQ" placeholder="Tìm mã hoặc tên khách…" value="${esc(st.q)}">
+      <button class="btn" id="cnCopy">Sao chép bảng sang Excel</button>
+      <span class="sub">Bấm vào một dòng để xem chi tiết theo tháng · bấm tiêu đề cột để sắp xếp</span>
+    </div>
+    ${tableHTML(id, cols, rows, { foot, click: true, sort: defSort })}`;
+  $('cnSeg').querySelectorAll('button').forEach(b => b.onclick = () => { st.cnView = b.dataset.v; renderCN(); });
+  const qi = $('cnQ'); qi.oninput = () => { st.q = qi.value; const pos = qi.selectionStart; renderCN(); const n = $('cnQ'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('cnCopy').onclick = () => copyTable(id);
+  bindTable(id, cols, renderCN, showKH);
+}
+
+function showKH(k) {
+  const kh = K[k], d = st.d, y = d.slice(0, 4);
+  const mos = {}; for (let i = 1; i <= +d.slice(5, 7); i++) mos[y + '-' + String(i).padStart(2, '0')] = { m3: 0, dt: 0, thu: 0, ct: 0 };
+  let run = kh.t; const sp = new Map();
+  for (const f of BYK[k]) {
+    if (f.d > d) continue;
+    if (f.d.slice(0, 4) < y) { run += f.dts - f.thu - f.ct; continue; }
+    const m = mos[f.d.slice(0, 7)]; if (!m) continue;
+    m.m3 += f.m3; m.dt += f.dts; m.thu += f.thu; m.ct += f.ct;
+    if (f.d.slice(0, 7) === ymOf(d) && isProd(f)) { const a = sp.get(f.s) || [0, 0, 0]; a[0] += f.ch; a[1] += f.m3; a[2] += f.dts; sp.set(f.s, a); }
+  }
+  const start = run;
+  const rows = Object.entries(mos).map(([mo, v]) => { run += v.dt - v.thu - v.ct; return { mo: thang(mo), ...v, close: run }; });
+  const neg = v => `<span class="${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
+  $('dlgBox').innerHTML = `<div class="hd"><div><h2 style="margin:0">${esc(kh.n)}</h2><div class="sub">Mã ${esc(kh.c)} · ${kh.inCN ? 'khách công nợ' : 'bán lẻ / ngoài danh sách CONGNO'} · số liệu sau thuế đến ${vnd(d)}</div></div><button class="btn" id="dlgX">Đóng ✕</button></div>
+    ${kh.inCN ? `<p class="sub">Tồn đầu năm ${y}: <b>${neg(start)}</b> (âm = khách trả trước)</p>` : ''}
+    <div class="tbl" style="margin-top:8px"><table><thead><tr><th>Tháng</th><th class="n">Khối lượng (m³)</th><th class="n">Doanh thu sau thuế</th><th class="n">Thanh toán</th><th class="n">Cấn trừ</th>${kh.inCN ? '<th class="n">Tồn cuối tháng</th>' : ''}</tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.mo}</td><td class="n">${fmt1(r.m3)}</td><td class="n">${fmt(r.dt)}</td><td class="n">${fmt(r.thu)}</td><td class="n">${fmt(r.ct)}</td>${kh.inCN ? `<td class="n">${neg(r.close)}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div>
+    <h2>Lấy hàng ${thang(ymOf(d))} theo sản phẩm</h2>
+    ${sp.size ? `<div class="tbl"><table><thead><tr><th>Sản phẩm</th><th class="n">Số chuyến</th><th class="n">Khối lượng (m³)</th><th class="n">Doanh thu sau thuế</th></tr></thead><tbody>${[...sp.entries()].map(([s, a]) => `<tr><td>${esc(S[s].n)}</td><td class="n">${a[0]}</td><td class="n">${fmt1(a[1])}</td><td class="n">${fmt(a[2])}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Chưa lấy hàng trong tháng.</p>'}`;
+  $('dlg').style.display = 'flex';
+  $('dlgX').onclick = () => $('dlg').style.display = 'none';
+}
+$('dlg').onclick = e => { if (e.target.id === 'dlg') $('dlg').style.display = 'none'; };
+
+/* ================= DOANH THU ================= */
+function renderDT() {
+  const d = st.d, ym = ymOf(d), y = d.slice(0, 4), day = +d.slice(8, 10);
+  const pym = prevYM(ym), pEnd = pym + '-' + String(Math.min(day, lastDay(pym))).padStart(2, '0');
+  const months = []; for (let i = 1; i <= +ym.slice(5); i++) months.push(y + '-' + String(i).padStart(2, '0'));
+  const MR = months.map(m => ({ mo: m, m3: 0, dtt: 0, dts: 0, thu: 0, hd: 0, bl: 0, kh: new Set() }));
+  const sp = new Map(), kh = new Map();
+  for (const f of F) {
+    if (f.d > d) continue;
+    if (f.d.slice(0, 4) === y) {
+      const r = MR[+f.d.slice(5, 7) - 1];
+      r.thu += f.thu;
+      if (isProd(f)) { r.m3 += f.m3; r.dtt += f.dtt; r.dts += f.dts; if (f.l === 1) r.bl += dtv(f); else r.hd += dtv(f); if (f.m3 > 0) r.kh.add(f.k); }
+    }
+    if (!isProd(f)) continue;
+    const fm = f.d.slice(0, 7), isC = fm === ym, isP = fm === pym && f.d <= pEnd;
+    if (!isC && !isP) continue;
+    const a = sp.get(f.s) || { m3: 0, dt: 0, dtt: 0, pm3: 0, pdt: 0 }; const b = kh.get(f.k) || { m3: 0, dt: 0, pdt: 0 };
+    if (isC) { a.m3 += f.m3; a.dt += dtv(f); a.dtt += f.dtt; b.m3 += f.m3; b.dt += dtv(f); } else { a.pm3 += f.m3; a.pdt += dtv(f); b.pdt += dtv(f); }
+    sp.set(f.s, a); kh.set(f.k, b);
+  }
+  const cur = MR[MR.length - 1];
+  const totSp = [...sp.values()].reduce((s, a) => s + a.dt, 0);
+  const totDtt = [...sp.values()].reduce((s, a) => s + a.dtt, 0), totM3 = [...sp.values()].reduce((s, a) => s + a.m3, 0);
+  const pM3 = [...sp.values()].reduce((s, a) => s + a.pm3, 0), pDt = [...sp.values()].reduce((s, a) => s + a.pdt, 0);
+  const dtYear = MR.reduce((s, r) => s + (st.tax === 's' ? r.dts : r.dtt), 0), m3Year = MR.reduce((s, r) => s + r.m3, 0);
+
+  const mrows = MR.map(r => ({ mo: thang(r.mo), m3: r.m3, dtt: r.dtt, dts: r.dts, thu: r.thu, hd: r.hd, bl: r.bl, nkh: r.kh.size, gia: r.m3 ? r.dtt / r.m3 : null }));
+  const mcols = [{ k: 'mo', label: 'Tháng' }, { k: 'm3', label: 'Khối lượng (m³)', num: true, f: v => fmt1(v) }, { k: 'dtt', label: 'DT trước thuế', num: true }, { k: 'dts', label: 'DT sau thuế', num: true },
+    { k: 'hd', label: 'Hợp đồng (' + taxName() + ')', num: true }, { k: 'bl', label: 'Bán lẻ (' + taxName() + ')', num: true }, { k: 'thu', label: 'Tiền thu', num: true },
+    { k: 'gia', label: 'Giá BQ trước thuế (đ/m³)', num: true, f: v => v == null ? '—' : fmt(v) }, { k: 'nkh', label: 'Số khách lấy hàng', num: true }];
+  const mfoot = { m3: m3Year, dtt: MR.reduce((s, r) => s + r.dtt, 0), dts: MR.reduce((s, r) => s + r.dts, 0), hd: MR.reduce((s, r) => s + r.hd, 0), bl: MR.reduce((s, r) => s + r.bl, 0), thu: MR.reduce((s, r) => s + r.thu, 0) };
+
+  const srows = [...sp.entries()].map(([s, a]) => ({ _i: s, n: S[s].n, c: S[s].c, m3: a.m3, dt: a.dt, gia: a.m3 ? a.dtt / a.m3 : null, tt: totSp ? a.dt / totSp : 0, pm3: a.pm3, dm3: a.pm3 ? (a.m3 - a.pm3) / a.pm3 : null })).filter(r => r.m3 || r.dt || r.pm3);
+  const scols = [{ k: 'n', label: 'Sản phẩm' }, { k: 'm3', label: 'Khối lượng (m³)', num: true, f: v => fmt1(v) }, { k: 'dt', label: 'Doanh thu (' + taxName() + ')', num: true },
+    { k: 'gia', label: 'Giá BQ trước thuế', num: true, f: v => v == null ? '—' : fmt(v) }, { k: 'tt', label: 'Tỷ trọng DT', num: true, f: v => pct(v) },
+    { k: 'pm3', label: 'm³ cùng kỳ ' + thang(pym), num: true, f: v => fmt1(v) }, { k: 'dm3', label: '± m³', num: true, f: v => v == null ? '—' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : '−'}${pct(Math.abs(v))}</span>` }];
+
+  const krows = [...kh.entries()].filter(([, b]) => b.dt || b.m3).map(([k, b]) => ({ _i: k, c: K[k].c, n: K[k].n, m3: b.m3, dt: b.dt, tt: totSp ? b.dt / totSp : 0, pdt: b.pdt, ddt: b.pdt ? (b.dt - b.pdt) / b.pdt : null, nhom: K[k].inCN ? 'Công nợ' : 'Bán lẻ' }));
+  const kcols = [{ k: 'c', label: 'Mã KH' }, { k: 'n', label: 'Tên khách hàng', cls: 'wrap' }, { k: 'nhom', label: 'Nhóm' }, { k: 'm3', label: 'Khối lượng (m³)', num: true, f: v => fmt1(v) },
+    { k: 'dt', label: 'Doanh thu (' + taxName() + ')', num: true }, { k: 'tt', label: 'Tỷ trọng', num: true, f: v => pct(v) }, { k: 'pdt', label: 'DT cùng kỳ ' + thang(pym), num: true },
+    { k: 'ddt', label: '±', num: true, f: v => v == null ? '<span class="tag green">mới</span>' : `<span class="${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : '−'}${pct(Math.abs(v))}</span>` }];
+
+  $('t-dt').innerHTML = `<div class="kpis">
+      <div class="kpi c-blue"><div class="l">Doanh thu ${thang(ym)} đến ${vnd(d).slice(0, 5)} (${taxName()})</div><div class="v">${fmtTy(totSp)}</div><div class="s">${delta(totSp, pDt)} so cùng kỳ ${thang(pym)}</div></div>
+      <div class="kpi c-green"><div class="l">Khối lượng ${thang(ym)}</div><div class="v">${fmt(totM3)} m³</div><div class="s">${delta(totM3, pM3)} so cùng kỳ (${fmt(pM3)} m³)</div></div>
+      <div class="kpi c-amber"><div class="l">Giá bán bình quân ${thang(ym)}</div><div class="v">${totM3 ? fmt(totDtt / totM3) : '—'}</div><div class="s">đồng/m³, trước thuế, mọi sản phẩm</div></div>
+      <div class="kpi c-violet"><div class="l">Khách lấy hàng trong tháng</div><div class="v">${cur.kh.size}</div><div class="s">trong đó bán lẻ: ${[...cur.kh].filter(k => !K[k].inCN).length}</div></div>
+      <div class="kpi c-blue"><div class="l">Lũy kế năm ${y}</div><div class="v">${fmtTy(dtYear)}</div><div class="s">${fmt(m3Year)} m³</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Khối lượng bán theo tháng (m³)</h3><div id="cM3"></div></div>
+      <div class="panel"><h3>Doanh thu hợp đồng và bán lẻ theo tháng <span class="sub">${taxName()}</span></h3><div id="cHB"></div></div>
+    </div>
+    <h2>Tổng hợp theo tháng năm ${y}</h2>${tableHTML('tb-dt-m', mcols, mrows, { foot: mfoot })}
+    <h2>Theo sản phẩm — ${thang(ym)} đến ${vnd(d)} <span class="sub">so cùng kỳ ${thang(pym)} (1–${+pEnd.slice(8)})</span></h2>${tableHTML('tb-dt-sp', scols, srows, { sort: { k: 'dt', dir: -1 }, foot: { m3: totM3, dt: totSp, pm3: pM3 } })}
+    <h2>Theo khách hàng — ${thang(ym)} đến ${vnd(d)}</h2>
+    <div class="tools noprint"><button class="btn" id="dtCopy">Sao chép bảng khách hàng sang Excel</button></div>
+    ${tableHTML('tb-dt-kh', kcols, krows, { sort: { k: 'dt', dir: -1 }, click: true, foot: { m3: krows.reduce((s, r) => s + r.m3, 0), dt: totSp, pdt: krows.reduce((s, r) => s + r.pdt, 0) } })}
+    <div class="note">Doanh thu ở trang này không gồm dòng thanh toán (A00) và cấn trừ (CT). “Cùng kỳ” = cùng số ngày đầu tháng của tháng trước.</div>`;
+  barChart($('cM3'), { cats: MR.map(r => 'T' + (+r.mo.slice(5))), series: [{ name: 'Khối lượng (m³)', color: COL.s1, values: MR.map(r => r.m3) }], fmtV: v => fmt1(v) + ' m³', fmtA: v => fmt(v) });
+  barChart($('cHB'), { cats: MR.map(r => 'T' + (+r.mo.slice(5))), series: [{ name: 'Hợp đồng', color: COL.s1, values: MR.map(r => r.hd) }, { name: 'Bán lẻ', color: COL.s2, values: MR.map(r => r.bl) }] });
+  bindTable('tb-dt-m', mcols, renderDT); bindTable('tb-dt-sp', scols, renderDT); bindTable('tb-dt-kh', kcols, renderDT, showKH);
+  $('dtCopy').onclick = () => copyTable('tb-dt-kh');
+}
+
+/* ================= BÁO CÁO NGÀY ================= */
+function renderBC() {
+  const d = st.d, ym = ymOf(d);
+  const today = F.filter(f => f.d === d);
+  const prod = today.filter(isProd);
+  const dt = prod.reduce((s, f) => s + dtv(f), 0), m3 = prod.reduce((s, f) => s + f.m3, 0), ch = prod.reduce((s, f) => s + f.ch, 0);
+  const thu = today.reduce((s, f) => s + f.thu, 0), ct = today.reduce((s, f) => s + f.ct, 0);
+  let dtM = 0, m3M = 0; for (const f of F) if (f.d.slice(0, 7) === ym && f.d <= d && isProd(f)) { dtM += dtv(f); m3M += f.m3; }
+  const balAfter = balances(x => x <= d), balBefore = balances(x => x < d);
+
+  const bySp = new Map(); prod.forEach(f => { const a = bySp.get(f.s) || { ch: 0, m3: 0, dt: 0 }; a.ch += f.ch; a.m3 += f.m3; a.dt += dtv(f); bySp.set(f.s, a); });
+  const spRows = [...bySp.entries()].map(([s, a]) => ({ n: S[s].n, ...a }));
+  const byK = new Map(); prod.forEach(f => { const a = byK.get(f.k) || { ch: 0, m3: 0, dt: 0, sp: new Set() }; a.ch += f.ch; a.m3 += f.m3; a.dt += dtv(f); a.sp.add(S[f.s].c); byK.set(f.k, a); });
+  const kRows = [...byK.entries()].map(([k, a]) => ({ _i: k, c: K[k].c, n: K[k].n, sp: [...a.sp].join(', '), ch: a.ch, m3: a.m3, dt: a.dt, bal: K[k].inCN ? balAfter[k] : null }));
+  const payK = new Map(); today.forEach(f => { if (!f.thu && !f.ct) return; const a = payK.get(f.k) || { thu: 0, ct: 0 }; a.thu += f.thu; a.ct += f.ct; payK.set(f.k, a); });
+  const pRows = [...payK.entries()].map(([k, a]) => ({ _i: k, c: K[k].c, n: K[k].n, thu: a.thu, ct: a.ct, before: K[k].inCN ? balBefore[k] : null, after: K[k].inCN ? balAfter[k] : null }));
+  const neg = v => v == null ? '<span class="muted">bán lẻ</span>' : `<span class="${v < 0 ? 'neg' : ''}">${fmt(v)}</span>`;
+
+  const sc = [{ k: 'n', label: 'Sản phẩm' }, { k: 'ch', label: 'Số chuyến', num: true }, { k: 'm3', label: 'Khối lượng (m³)', num: true, f: v => fmt1(v) }, { k: 'dt', label: 'Doanh thu (' + taxName() + ')', num: true }];
+  const kc = [{ k: 'c', label: 'Mã KH' }, { k: 'n', label: 'Khách hàng', cls: 'wrap' }, { k: 'sp', label: 'Sản phẩm' }, { k: 'ch', label: 'Chuyến', num: true }, { k: 'm3', label: 'Khối lượng (m³)', num: true, f: v => fmt1(v) }, { k: 'dt', label: 'Doanh thu (' + taxName() + ')', num: true }, { k: 'bal', label: 'Công nợ cuối ngày', num: true, f: neg }];
+  const pc = [{ k: 'c', label: 'Mã KH' }, { k: 'n', label: 'Khách hàng', cls: 'wrap' }, { k: 'thu', label: 'Tiền về', num: true }, { k: 'ct', label: 'Cấn trừ', num: true }, { k: 'before', label: 'Công nợ đầu ngày', num: true, f: neg }, { k: 'after', label: 'Công nợ cuối ngày', num: true, f: neg }];
+  const dow = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'][new Date(dnum(d) * 864e5).getUTCDay()];
+
+  $('t-bc').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div><div class="printhead sub">CÔNG TY CP XÂY DỰNG AN KHÁNH NINH THUẬN · PHÒNG KINH DOANH</div>
+      <h2 style="margin:0">BÁO CÁO BÁN HÀNG &amp; CÔNG NỢ NGÀY ${vnd(d)} <span class="sub">${dow}</span></h2>
+      <div class="sub">Doanh thu ${taxName()} · công nợ sau thuế (âm = khách trả trước)</div></div>
+      <button class="btn noprint" onclick="window.print()">In / lưu PDF</button></div>
+    ${today.length ? '' : '<p class="tag amber" style="margin-top:10px">Không có số liệu trong ngày này.</p>'}
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi c-blue"><div class="l">Doanh thu trong ngày</div><div class="v">${fmtShort(dt)}</div><div class="s">${fmt(dt)} đ</div></div>
+      <div class="kpi c-green"><div class="l">Khối lượng xuất</div><div class="v">${fmt1(m3)} m³</div><div class="s">${ch} chuyến · ${byK.size} khách</div></div>
+      <div class="kpi c-amber"><div class="l">Tiền về trong ngày</div><div class="v">${fmtShort(thu)}</div><div class="s">${payK.size} khách${ct ? ' · cấn trừ ' + fmtShort(ct) : ''}</div></div>
+      <div class="kpi c-violet"><div class="l">Lũy kế ${thang(ym)}</div><div class="v">${fmtTy(dtM)}</div><div class="s">${fmt(m3M)} m³</div></div>
+    </div>
+    <h2>Xuất hàng theo sản phẩm</h2>${tableHTML('tb-bc-sp', sc, spRows, { sort: { k: 'm3', dir: -1 }, foot: { ch, m3, dt } })}
+    <h2>Xuất hàng theo khách hàng</h2>${tableHTML('tb-bc-kh', kc, kRows, { sort: { k: 'dt', dir: -1 }, click: true, foot: { ch, m3, dt } })}
+    <h2>Tiền về / cấn trừ trong ngày</h2>${tableHTML('tb-bc-tt', pc, pRows, { sort: { k: 'thu', dir: -1 }, click: true, foot: { thu, ct } })}`;
+  bindTable('tb-bc-sp', sc, renderBC); bindTable('tb-bc-kh', kc, renderBC, showKH); bindTable('tb-bc-tt', pc, renderBC, showKH);
+}
+
+/* ================= Điều hướng ================= */
+function render() {
+  if (!M) return;
+  $('dPick').value = st.d;
+  ({ tq: renderTQ, cn: renderCN, dt: renderDT, bc: renderBC })[st.tab]();
+}
+$('tabs').querySelectorAll('button').forEach(b => b.onclick = () => {
+  st.tab = b.dataset.t; $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + st.tab)); render();
+});
+$('taxSeg').querySelectorAll('button').forEach(b => b.onclick = () => { st.tax = b.dataset.v; $('taxSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+$('dPick').onchange = e => { if (e.target.value) { st.d = e.target.value; render(); } };
+$('dPrev').onclick = () => { const p = D.filter(x => x < st.d); if (p.length) { st.d = p[p.length - 1]; render(); } };
+$('dNext').onclick = () => { const n = D.find(x => x > st.d); if (n) { st.d = n; render(); } };
+$('dLast').onclick = () => { st.d = D[D.length - 1]; render(); };
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 200); });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('dlg').style.display = 'none'; });
+
+/* ================= Mở khóa ================= */
+let ENC = null;
+const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { } }, del: k => { try { sessionStorage.removeItem(k); } catch (e) { } } };
+async function tryUnlock(pw, silent) {
+  if (!ENC) { $('lockErr').textContent = 'Chưa có file dữ liệu.'; return; }
+  $('unlock').disabled = true; $('unlock').textContent = 'Đang giải mã…'; $('lockErr').textContent = '';
+  try {
+    const m = await AKC.decrypt(ENC, pw);
+    if ($('remember').checked) ss.set('ak_cn_pw', pw);
+    $('lock').style.display = 'none';
+    loadModel(m);
+  } catch (e) {
+    ss.del('ak_cn_pw');
+    if (!silent) $('lockErr').textContent = 'Sai mật khẩu hoặc file dữ liệu hỏng.';
+  } finally { $('unlock').disabled = false; $('unlock').textContent = 'Mở dashboard'; }
+}
+$('unlock').onclick = () => tryUnlock($('pw').value);
+$('pw').onkeydown = e => { if (e.key === 'Enter') tryUnlock($('pw').value); };
+$('lockBtn').onclick = () => { ss.del('ak_cn_pw'); location.reload(); };
+$('encFile').onchange = async e => { const f = e.target.files[0]; if (f) { ENC = await f.text(); $('pw').focus(); } };
+(async () => {
+  try {
+    const r = await fetch('data.enc?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    ENC = await r.text();
+    const saved = ss.get('ak_cn_pw');
+    if (saved) tryUnlock(saved, true);
+  } catch (e) { $('lockFile').classList.remove('hidden'); }
+  $('pw').focus();
+})();
+</script>
+</body>
+</html>
