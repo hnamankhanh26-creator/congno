@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cập nhật dữ liệu – Dashboard công nợ An Khánh</title>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--ink:#1f2937;--ink2:#5b6472;--line:#e3e8ef;--blue:#e6f0fb;--blueInk:#1b64be;
+        --green:#e7f6ee;--greenInk:#1d7a45;--amber:#fff5e0;--amberInk:#8a5a00;--red:#fdecec;--redInk:#b42318}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  header{background:var(--blue);padding:16px 24px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:18px} header p{margin:2px 0 0;color:var(--ink2)}
+  main{max-width:1000px;margin:20px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:16px}
+  .step{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--blue);color:var(--blueInk);align-items:center;justify-content:center;font-weight:600;margin-right:8px;font-size:13px}
+  .drop{border:2px dashed #b9cbe3;border-radius:10px;padding:26px;text-align:center;color:var(--ink2);cursor:pointer;background:#fafcff}
+  .drop.hover{background:var(--blue)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:#f3f6fa;font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .ok{background:var(--green);color:var(--greenInk)} .warn{background:var(--amber);color:var(--amberInk)} .bad{background:var(--red);color:var(--redInk)}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:12px}
+  .msg{padding:10px 12px;border-radius:8px;margin:8px 0}
+  label{display:block;margin:8px 0 4px;font-weight:600}
+  input[type=password]{width:100%;max-width:360px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+  button{background:var(--blueInk);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;margin-top:12px}
+  button.sec{background:#fff;color:var(--blueInk);border:1px solid #b9cbe3;margin-left:6px}
+  input.txt{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+  button:disabled{background:#a9b6c6;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0}
+  .kpi{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .kpi b{display:block;font-size:18px} .kpi span{color:var(--ink2);font-size:12px}
+  details{margin-top:8px} summary{cursor:pointer;font-weight:600;color:var(--blueInk)}
+  ol li{margin:4px 0} code{background:#f1f4f8;padding:1px 5px;border-radius:4px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cập nhật dữ liệu dashboard công nợ &amp; doanh thu</h1>
+  <p>Mọi xử lý diễn ra ngay trên máy này, file Excel và mật khẩu không gửi đi đâu.</p>
+</header>
+<main>
+
+<div class="card" id="dayCard" style="border-color:#b9cbe3">
+  <h2><span class="step" style="background:var(--green);color:var(--greenInk)">★</span>Cập nhật nhanh hằng ngày: kéo file báo cáo ngày (Excel)</h2>
+  <p style="margin-top:0;color:var(--ink2)">Kéo file báo cáo ngày của phòng kinh doanh (vd <code>NGÀY 2.12.xlsx</code>, có sheet <b>CHI TIẾT</b>) vào đây. Trang tự lấy dữ liệu đang có trên dashboard, thêm số của ngày đó vào, đối chiếu số dư từng khách với báo cáo, rồi đẩy lên. Kéo lại file của cùng một ngày thì số ngày đó được thay mới, không bị cộng trùng. Có thể kéo nhiều file (nhiều ngày) một lúc. Kéo kèm bảng đối chiếu của một khách (vd file sửa đơn giá) thì số của khách đó trong tháng đang chạy được thay theo bảng đối chiếu.</p>
+  <div id="dropDay" class="drop">Kéo thả file báo cáo ngày (.xlsx) vào đây, hoặc bấm để chọn<input id="fileDay" type="file" accept=".xlsx,.xlsm,.enc" multiple class="hidden"></div>
+  <div id="dayPwBox" class="hidden">
+    <label for="dpw">Mật khẩu xem dashboard (để mở dữ liệu đang có)</label>
+    <input id="dpw" type="password" autocomplete="current-password">
+    <button id="dayGo">Ghép vào dữ liệu</button>
+  </div>
+  <div id="dayMsg"></div>
+</div>
+
+<div class="card">
+  <h2><span class="step">1</span>Cách đầy đủ: chọn file <code>dashboard_data.txt</code> (xuất bằng macro từ file công nợ)</h2>
+  <p style="margin-top:0;color:var(--ink2)">File này do macro <b>XuatDuLieuDashboard</b> trong file công nợ tạo ra (cùng thư mục với file Excel).</p>
+  <div id="drop" class="drop">Kéo thả file vào đây, hoặc bấm để chọn file<input id="file" type="file" accept=".txt,.tsv" class="hidden"></div>
+  <div id="readMsg"></div>
+</div>
+
+<div class="card hidden" id="checkCard">
+  <h2><span class="step">2</span>Kiểm tra số liệu</h2>
+  <div id="check"></div>
+</div>
+
+<div class="card hidden" id="encCard">
+  <h2><span class="step">3</span>Mã hóa và tải file <code>data.enc</code></h2>
+  <label for="pw1">Mật khẩu xem dashboard</label>
+  <input id="pw1" type="password" autocomplete="new-password" placeholder="Ít nhất 10 ký tự, nên dài và khó đoán">
+  <label for="pw2">Nhập lại mật khẩu</label>
+  <input id="pw2" type="password" autocomplete="new-password">
+  <label style="font-weight:400"><input type="checkbox" id="pwSave"> Nhớ mật khẩu trên máy này (chỉ tick nếu máy chỉ mình ông chủ dùng)</label>
+  <div id="pwMsg"></div>
+  <button id="pushBtn">Mã hóa &amp; đẩy lên GitHub</button>
+  <button id="encBtn" class="sec">Chỉ tải file data.enc</button>
+  <div id="encMsg"></div>
+</div>
+
+<div class="card">
+  <h2>Kết nối GitHub <span style="font-weight:400;color:var(--ink2);font-size:13px">(làm 1 lần, lưu trên máy này)</span></h2>
+  <div id="ghState"></div>
+  <details id="ghBox">
+    <summary>Thiết lập / sửa kết nối</summary>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px">
+      <div><label for="ghOwner">Tài khoản GitHub</label><input id="ghOwner" class="txt" value="hnamankhanh26-creator"></div>
+      <div><label for="ghRepo">Repo</label><input id="ghRepo" class="txt" value="congno"></div>
+      <div><label for="ghBranch">Nhánh</label><input id="ghBranch" class="txt" value="main"></div>
+      <div><label for="ghPath">Đường dẫn file</label><input id="ghPath" class="txt" value="data.enc"></div>
+    </div>
+    <label for="ghToken">Token GitHub (fine-grained, chỉ quyền Contents: Read and write cho repo này)</label>
+    <input id="ghToken" type="password" class="txt" style="max-width:520px" placeholder="github_pat_..." autocomplete="off">
+    <div><button id="ghSave" class="sec">Lưu kết nối</button> <button id="ghTest" class="sec">Kiểm tra kết nối</button> <button id="ghClear" class="sec">Xóa kết nối khỏi máy</button></div>
+    <div id="ghMsg"></div>
+    <ol style="color:var(--ink2);font-size:13px">
+      <li>Vào GitHub, bấm ảnh đại diện → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+      <li>Đặt tên (vd: dashboard-congno), Expiration chọn 1 năm. <b>Repository access</b>: <i>Only select repositories</i> → chọn <code>congno</code>.</li>
+      <li><b>Permissions → Repository permissions → Contents</b>: chọn <b>Read and write</b>. Bấm <b>Generate token</b>, copy token dán vào ô trên, bấm <b>Lưu kết nối</b>.</li>
+    </ol>
+  </details>
+</div>
+
+<div class="card">
+  <h2><span class="step">4</span>Đưa lên GitHub bằng tay (khi chưa thiết lập kết nối)</h2>
+  <ol>
+    <li>Mở repo GitHub chứa dashboard, vào thư mục <code>congno</code>.</li>
+    <li>Bấm <b>Add file → Upload files</b>, kéo file <code>data.enc</code> vừa tải vào, bấm <b>Commit changes</b> (file cũ sẽ được thay thế).</li>
+    <li>Chờ 1–2 phút, mở trang dashboard và bấm tải lại (Ctrl+F5).</li>
+  </ol>
+  <details>
+    <summary>Cài macro vào file công nợ (làm 1 lần)</summary>
+    <ol>
+      <li>Mở file công nợ, bấm <code>Alt + F11</code> để vào VBA.</li>
+      <li>Menu <b>File → Import File…</b>, chọn <code>modDashboard.bas</code>.</li>
+      <li>Đóng cửa sổ VBA. Có thể gắn nút: <b>Insert → Shapes</b>, vẽ một hình, chuột phải → <b>Assign Macro</b> → chọn <code>XuatDuLieuDashboard</code>.</li>
+      <li>Lưu file (vẫn là .xlsm).</li>
+    </ol>
+  </details>
+  <details>
+    <summary>Quy trình hằng ngày</summary>
+    <ol>
+      <li><b>Cách nhanh:</b> kéo file báo cáo ngày (vd <code>NGÀY 2.12.xlsx</code>) vào ô ★ ở đầu trang, xem bảng kiểm tra rồi bấm <b>Mã hóa &amp; đẩy lên GitHub</b>. Khoảng mỗi tuần hoặc cuối tháng nên chạy cách đầy đủ bên dưới một lần để đồng bộ lại toàn bộ với file công nợ.</li>
+      <li>Để <code>capnhat.html</code> cùng thư mục với file công nợ (vd <code>D:\AN KHÁNH</code>).</li>
+      <li>Trong Excel bấm nút gắn macro <b>CapNhatDashboard</b>: tự Refresh All, xuất dữ liệu và mở trang này với dữ liệu nạp sẵn.</li>
+      <li>Xem bảng kiểm tra báo <b>KHỚP</b>, bấm <b>Mã hóa &amp; đẩy lên GitHub</b>. Xong — 1–2 phút sau dashboard có số mới.</li>
+    </ol>
+  </details>
+</div>
+</main>
+
+<script id="core">
+/* ===== Đọc & tổng hợp dữ liệu (dùng chung để kiểm thử) ===== */
+const AK = (() => {
+  const norm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const META = /^#(AKDATA|XUAT|CONGNO_TU|CONGNO_DEN|FILE|BANG|HET)(\t|$)/;
+
+  function parseText(text) {
+    text = text.replace(/^﻿/, '');
+    const meta = {}, tables = {};
+    let cur = null;
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      if (META.test(line)) {
+        const p = line.split('\t'), key = p[0].slice(1);
+        if (key === 'BANG') { cur = { name: p[1], header: null, rows: [] }; tables[p[1]] = cur; }
+        else if (key === 'HET') cur = null;
+        else meta[key] = (p[1] || '').trim();
+        continue;
+      }
+      if (!cur) continue;
+      const cells = line.split('\t');
+      if (!cur.header) cur.header = cells; else cur.rows.push(cells);
+    }
+    return { meta, tables };
+  }
+
+  function findCols(table, spec, tname) {
+    const h = table.header.map(norm), out = {}, miss = [];
+    for (const [k, names] of Object.entries(spec)) {
+      const i = h.findIndex(x => names.includes(x));
+      if (i < 0) miss.push(names[0]); else out[k] = i;
+    }
+    if (miss.length) throw new Error('Bảng ' + tname + ' thiếu cột: ' + miss.join(', '));
+    return out;
+  }
+
+  const num = s => { if (s == null || s === '') return 0; const v = parseFloat(s); return isFinite(v) ? v : 0; };
+  function toDate(s) {
+    s = String(s == null ? '' : s).trim();
+    if (!s) return null;
+    let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    const v = parseFloat(s);
+    if (isFinite(v) && v > 20000 && v < 80000) {
+      const d = new Date(Math.round((v - 25569) * 86400000));
+      return d.toISOString().slice(0, 10);
+    }
+    return null;
+  }
+  const code = s => String(s == null ? '' : s).trim().toUpperCase();
+
+  function build(parsed) {
+    const { meta, tables } = parsed;
+    const C = tables.CONGNO, T = tables.TongHop;
+    if (!C || !T) throw new Error('File không có đủ 2 bảng CONGNO và TongHop. Hãy xuất lại bằng macro.');
+    const cc = findCols(C, { kh: ['makh', 'makhachhang'], ten: ['tenkhachhang'], ton25: ['toncuoinam2025'], toncuoi: ['toncuoiki', 'toncuoiky'] }, 'CONGNO');
+    const tc = findCols(T, { ngay: ['ngayxuathang'], kh: ['makhachhang'], tenkh: ['tenkhachhang'], msp: ['msp', 'masp'],
+      tensp: ['tensanpham'], m3: ['khoiluongm3'], loai: ['loaihinhban'], dtt: ['doanhthutruocthue'],
+      dts: ['doanhthusauthue'], thu: ['sotienkhachhangthanhtoan'], ct: ['cantrucongno'] }, 'TongHop');
+    const giaCol = T.header.map(norm).indexOf('dongia');   // Đơn giá (đã gồm VAT) – không bắt buộc
+
+    const kh = new Map();      // code -> {name, ton25, inCN, toncuoi}
+    const variants = new Map();
+    const addVar = raw => { const c = code(raw); if (!c) return; if (!variants.has(c)) variants.set(c, new Set()); variants.get(c).add(String(raw).trim()); };
+    for (const r of C.rows) {
+      const c = code(r[cc.kh]); if (!c) continue;
+      addVar(r[cc.kh]);
+      kh.set(c, { name: (r[cc.ten] || '').trim(), ton25: num(r[cc.ton25]), inCN: 1, toncuoi: num(r[cc.toncuoi]) });
+    }
+    const sp = new Map();
+    const agg = new Map();
+    const stats = { rows: 0, skipNoDate: 0, noSP: 0, noLoai: 0, minD: null, maxD: null };
+    const cnDen = toDate(meta.CONGNO_DEN);
+    const chk = new Map(); // code -> movement before cnDen (raw)
+    for (const r of T.rows) {
+      const d = toDate(r[tc.ngay]);
+      if (!d) { stats.skipNoDate++; continue; }
+      stats.rows++;
+      if (!stats.minD || d < stats.minD) stats.minD = d;
+      if (!stats.maxD || d > stats.maxD) stats.maxD = d;
+      addVar(r[tc.kh]);
+      const k = code(r[tc.kh]) || '(TRỐNG)';
+      if (!kh.has(k)) kh.set(k, { name: '', ton25: 0, inCN: 0, toncuoi: 0 });
+      const ten = (r[tc.tenkh] || '').trim();
+      if (ten && !kh.get(k).inCN) kh.get(k).name = ten;
+      else if (ten && !kh.get(k).name) kh.get(k).name = ten;
+      let s = code(r[tc.msp]);
+      if (!s) { s = '(TRỐNG)'; stats.noSP++; }
+      if (!sp.has(s)) sp.set(s, '');
+      const tsp = (r[tc.tensp] || '').trim();
+      if (tsp && !sp.get(s)) sp.set(s, tsp);
+      const ln = norm(r[tc.loai]);
+      const loai = ln === 'hopdong' ? 0 : ln === 'banle' ? 1 : 2;
+      if (loai === 2) stats.noLoai++;
+      const m3 = num(r[tc.m3]), dtt = num(r[tc.dtt]), dts = num(r[tc.dts]), thu = num(r[tc.thu]), ct = num(r[tc.ct]);
+      const gia = giaCol >= 0 && m3 > 0 ? Math.round(num(r[giaCol])) : 0;
+      const key = d + '|' + k + '|' + s + '|' + loai + '|' + gia;
+      let a = agg.get(key);
+      if (!a) { a = [d, k, s, loai, 0, 0, 0, 0, 0, 0, gia]; agg.set(key, a); }
+      a[4] += m3; a[5] += dtt; a[6] += dts; a[7] += thu; a[8] += ct; if (m3 > 0) a[9]++;
+      if (cnDen && d < cnDen) chk.set(k, (chk.get(k) || 0) + dts - thu - ct);
+    }
+
+    // Đối chiếu với cột "Tồn Cuối Kì" của CONGNO
+    const lech = []; let khop = 0;
+    for (const [k, v] of kh) {
+      if (!v.inCN) continue;
+      const mine = v.ton25 + (chk.get(k) || 0);
+      if (Math.abs(mine - v.toncuoi) < 5) khop++; else lech.push({ k, name: v.name, mine, theirs: v.toncuoi });
+    }
+    const caseMix = [...variants.entries()].filter(([, s]) => s.size > 1).map(([c, s]) => [c, [...s]]);
+    const ngoaiDS = [];
+    for (const [k, v] of kh) if (!v.inCN) ngoaiDS.push(k);
+
+    // Mô hình gọn cho dashboard
+    const dates = [...new Set([...agg.values()].map(a => a[0]))].sort();
+    const di = new Map(dates.map((d, i) => [d, i]));
+    const khArr = [...kh.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const ki = new Map(khArr.map(([c], i) => [c, i]));
+    const spArr = [...sp.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    const si = new Map(spArr.map(([c], i) => [c, i]));
+    const r2 = x => Math.round(x * 100) / 100;
+    const f = [...agg.values()].map(a => [di.get(a[0]), ki.get(a[1]), si.get(a[2]), a[3], r2(a[4]),
+      Math.round(a[5]), Math.round(a[6]), Math.round(a[7]), Math.round(a[8]), a[9], a[10]])
+      .sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const model = {
+      v: 2, xuat: meta.XUAT || '', file: meta.FILE || '', cnTu: toDate(meta.CONGNO_TU), cnDen,
+      dates, kh: khArr.map(([c, v]) => [c, v.name, Math.round(v.ton25), v.inCN]),
+      sp: spArr.map(([c, n]) => [c, c === 'A00' && !n ? 'Khách hàng thanh toán' : n]), f
+    };
+    return { model, report: { stats, khop, lech, caseMix, ngoaiDS, soKhCN: khArr.filter(([, v]) => v.inCN).length } };
+  }
+  return { parseText, build, norm, toDate };
+})();
+</script>
+
+<script id="crypto">
+const AKC = (() => {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  async function key(pw, salt, it) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function pipe(u8, Stream, fmt) { const s = new Blob([u8]).stream().pipeThrough(new Stream(fmt)); return new Uint8Array(await new Response(s).arrayBuffer()); }
+  async function encrypt(obj, pw) {
+    let data = enc.encode(JSON.stringify(obj)), gz = false;
+    if (typeof CompressionStream !== 'undefined') { data = await pipe(data, CompressionStream, 'gzip'); gz = true; }
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), it = 310000;
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(pw, salt, it), data));
+    return JSON.stringify({ ak: 1, it, gz, salt: b64(salt), iv: b64(iv), ct: b64(ct) });
+  }
+  async function decrypt(text, pw) {
+    const o = JSON.parse(text);
+    const k = await key(pw, unb64(o.salt), o.it);
+    let data = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, k, unb64(o.ct)));
+    if (o.gz) data = await pipe(data, DecompressionStream, 'gzip');
+    return JSON.parse(dec.decode(data));
+  }
+  return { encrypt, decrypt };
+})();
+</script>
+
+<script id="daily">
+/* ===== Đọc file Excel báo cáo ngày (.xlsx) và ghép vào dữ liệu đang có ===== */
+const AKX = (() => {
+  // Đọc file .xlsx (zip) không cần thư viện ngoài
+  const u16 = (b, o) => b[o] | (b[o + 1] << 8), u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  async function inflate(u8) {
+    const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function unzip(buf) {
+    const b = new Uint8Array(buf), td = new TextDecoder();
+    let e = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (u32(b, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('File không phải Excel .xlsx (hoặc bị hỏng). Nếu là .xls cũ, hãy mở và lưu lại dạng .xlsx.');
+    const n = u16(b, e + 10); let p = u32(b, e + 16);
+    const files = {};
+    for (let k = 0; k < n; k++) {
+      if (u32(b, p) !== 0x02014b50) break;
+      const meth = u16(b, p + 10), csz = u32(b, p + 20), nl = u16(b, p + 28), xl = u16(b, p + 30), cl = u16(b, p + 32), off = u32(b, p + 42);
+      const name = td.decode(b.subarray(p + 46, p + 46 + nl));
+      files[name] = { meth, csz, off };
+      p += 46 + nl + xl + cl;
+    }
+    return async name => {
+      const f = files[name]; if (!f) return null;
+      const st = f.off + 30 + u16(b, f.off + 26) + u16(b, f.off + 28);
+      const raw = b.subarray(st, st + f.csz);
+      return td.decode(f.meth === 0 ? raw : await inflate(raw));
+    };
+  }
+  const ent = s => s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m, x) => ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" })[x.toLowerCase()] ||
+    String.fromCodePoint(x[1] === 'x' || x[1] === 'X' ? parseInt(x.slice(2), 16) : parseInt(x.slice(1), 10)));
+  const attr = (s, a) => { const m = s.match(new RegExp('\\s' + a + '="([^"]*)"')); return m ? ent(m[1]) : null; };
+  const colNo = ref => { let n = 0; for (const ch of ref.replace(/\d+$/, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const tText = x => { let s = ''; const re = /<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>|<(?:\w+:)?t\s*\/>/g; let m;
+    x = x.replace(/<(?:\w+:)?rPh[\s\S]*?<\/(?:\w+:)?rPh>/g, '');
+    while ((m = re.exec(x))) s += m[1] ? ent(m[1]) : ''; return s; };
+
+  async function read(buf) {
+    const get = await unzip(buf);
+    const wb = await get('xl/workbook.xml'); if (!wb) throw new Error('Không đọc được nội dung file Excel.');
+    const rels = (await get('xl/_rels/workbook.xml.rels')) || '';
+    const relMap = {};
+    for (const m of rels.matchAll(/<(?:\w+:)?Relationship\b[^>]*>/g)) relMap[attr(m[0], 'Id')] = attr(m[0], 'Target');
+    const ss = [];
+    const sst = await get('xl/sharedStrings.xml');
+    if (sst) for (const m of sst.matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)) ss.push(tText(m[1]));
+    const out = {};
+    for (const m of wb.matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
+      const name = attr(m[0], 'name'), rid = attr(m[0], 'r:id') || attr(m[0], 'id');
+      let tg = relMap[rid]; if (!tg) continue;
+      tg = tg.startsWith('/') ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, '');
+      const x = await get(tg); if (!x) continue;
+      const rows = [];
+      for (const rm of x.matchAll(/<(?:\w+:)?row\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
+        const rn = parseInt(attr(rm[1], 'r'), 10) - 1, row = [];
+        let auto = 0;
+        for (const cm of rm[2].matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+          const ref = attr(cm[1], 'r'), t = attr(cm[1], 't') || 'n', inner = cm[2] || '';
+          const ci = ref ? colNo(ref) : auto; auto = ci + 1;
+          const vm = inner.match(/<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/);
+          let v = null;
+          if (t === 's') v = vm ? ss[parseInt(vm[1], 10)] : null;
+          else if (t === 'inlineStr') v = tText(inner);
+          else if (t === 'str') v = vm ? ent(vm[1]) : null;
+          else if (t === 'b') v = vm ? vm[1] === '1' : null;
+          else if (t === 'e') v = null;
+          else v = vm ? parseFloat(vm[1]) : null;
+          row[ci] = v;
+        }
+        rows[isFinite(rn) ? rn : rows.length] = row;
+      }
+      out[name] = Array.from(rows, r => r || []);
+    }
+    return out;
+  }
+  return { read };
+})();
+
+const AKD = (() => {
+  const norm = AK.norm, toDate = AK.toDate;
+  const code = s => String(s == null ? '' : s).trim().toUpperCase();
+  const num = v => typeof v === 'number' ? (isFinite(v) ? v : 0) : (v == null || v === '' ? 0 : (isFinite(parseFloat(v)) ? parseFloat(v) : 0));
+  const dt = v => v == null || v === '' ? null : toDate(typeof v === 'number' ? String(v) : v);
+  const findHdr = (rows, first) => rows.findIndex(r => r && norm(r[0]) === first);
+  function cols(hdr, spec, opt, tname) {
+    const h = hdr.map(norm), out = {}, miss = [];
+    for (const [k, names] of Object.entries(spec)) { const i = h.findIndex(x => names.includes(x)); if (i < 0) { if (!opt.includes(k)) miss.push(names[0]); } else out[k] = i; }
+    if (miss.length) throw new Error('Sheet ' + tname + ' thiếu cột: ' + miss.join(', '));
+    return out;
+  }
+
+  // sheets: { tên sheet: mảng dòng } → các dòng phiếu + bảng đối chiếu từng khách
+  // Sheet đối chiếu từng khách: MÃ KH, Đầu Kỳ, các dòng phiếu, Còn Lại
+  function readStm(sheets) {
+    const stm = [];
+    for (const n of Object.keys(sheets)) {
+      const S = sheets[n]; let k = null, ten = '', dauky = null, conlai = null, minD = null, maxD = null; const cts = [], rows = [];
+      for (const r of S) {
+        if (!r) continue;
+        const a = norm(r[0]), dcol = norm(r[3]);
+        if (a === 'makh') k = code(r[2]);
+        else if (a === 'tenkhachhang') ten = String(r[2] || '').trim();
+        else if (dcol === 'dauky') dauky = num(r[6]);
+        else if (dcol === 'conlai') conlai = num(r[6]);
+        else { const d = typeof r[0] === 'number' || /\d/.test(String(r[0] || '')) ? dt(r[0]) : null;
+          if (d) { if (!minD || d < minD) minD = d; if (!maxD || d > maxD) maxD = d; if (num(r[8])) cts.push({ d, ct: num(r[8]) });
+            rows.push({ d, tensp: String(r[3] || '').trim(), m3: num(r[4]), gia: num(r[5]), tien: num(r[6]), thu: num(r[7]), ct: num(r[8]) }); } }
+      }
+      if (k && conlai != null) stm.push({ sheet: n.trim(), k, ten, dauky, conlai, minD, maxD, cts, rows });
+    }
+    return stm;
+  }
+
+  function parse(sheets, fileName) {
+    const names = Object.keys(sheets);
+    const nCT = names.find(n => norm(n) === 'chitiet');
+    if (!nCT) {
+      const stm = readStm(sheets).filter(s => s.rows.length);
+      if (!stm.length) throw new Error(fileName + ': không có sheet “CHI TIẾT”, cũng không phải bảng đối chiếu khách hàng.');
+      return { kind: 'stm', file: fileName, items: [], days: [], stm, nBL: 0, dupBL: 0, skip: [] };
+    }
+    const R = sheets[nCT], h = findHdr(R, 'ngayxuathang');
+    if (h < 0) throw new Error(fileName + ': sheet CHI TIẾT không có dòng tiêu đề “Ngày xuất hàng”.');
+    const c = cols(R[h], { ngay: ['ngayxuathang'], phieu: ['lenhgiaohang'], kh: ['makhachhang'], ten: ['tenkhachhang'], msp: ['msp', 'masp'],
+      tensp: ['tensanpham'], m3: ['sl', 'khoiluongm3', 'soluong'], gia: ['dongia'], dtt: ['doanhthutruocthue'], dts: ['doanhthusauthue'],
+      thu: ['sotienkhachhangthanhtoan'], ct: ['cantrucongno'] }, ['phieu', 'gia', 'dtt', 'ct'], 'CHI TIẾT');
+    const items = [], phieu = new Set(), skip = [];
+    for (let i = h + 1; i < R.length; i++) {
+      const r = R[i]; if (!r || !r.length) continue;
+      const d = dt(r[c.ngay]);
+      if (!d) { if (r.some(v => v != null && v !== '')) skip.push(i + 1); continue; }
+      const k = code(r[c.kh]); if (!k) { skip.push(i + 1); continue; }
+      const dts = num(r[c.dts]);
+      items.push({ d, k, ten: String(r[c.ten] || '').trim(), s: code(r[c.msp]) || '(TRỐNG)', tensp: String(r[c.tensp] || '').trim(),
+        m3: num(r[c.m3]), gia: c.gia != null ? num(r[c.gia]) : 0, dtt: c.dtt != null ? num(r[c.dtt]) : dts / 1.1, dts,
+        thu: num(r[c.thu]), ct: c.ct != null ? num(r[c.ct]) : 0, bl: 0 });
+      if (c.phieu != null && r[c.phieu]) phieu.add(String(r[c.phieu]).trim());
+    }
+    // Sheet BÁN LẺ (nếu có) – bỏ phiếu đã có trong CHI TIẾT
+    let nBL = 0, dupBL = 0;
+    const nB = names.find(n => norm(n) === 'banle');
+    if (nB) {
+      const B = sheets[nB], hb = findHdr(B, 'maphieubanhang');
+      if (hb >= 0) {
+        const b = cols(B[hb], { phieu: ['maphieubanhang'], ngay: ['thoigian', 'ngay'], kh: ['khachhang', 'makhachhang'], ten: ['tenkhachhang'],
+          msp: ['sanpham', 'msp'], m3: ['soluong'], gia: ['dongia'], tien: ['thanhtien'] }, ['ten', 'gia'], 'BÁN LẺ');
+        for (let i = hb + 1; i < B.length; i++) {
+          const r = B[i]; if (!r) continue;
+          const d = dt(r[b.ngay]), k = code(r[b.kh]); if (!d || !k) continue;
+          if (phieu.has(String(r[b.phieu] || '').trim())) { dupBL++; continue; }
+          const dts = num(r[b.tien]);
+          items.push({ d, k, ten: String(r[b.ten] || '').trim(), s: code(r[b.msp]) || '(TRỐNG)', tensp: '', m3: num(r[b.m3]),
+            gia: b.gia != null ? num(r[b.gia]) : 0, dtt: dts / 1.1, dts, thu: 0, ct: 0, bl: 1 });
+          nBL++;
+        }
+      }
+    }
+    const stm = readStm(sheets);
+    if (!items.length) throw new Error(fileName + ': sheet CHI TIẾT không có dòng nào có ngày.');
+    // Cấn trừ chỉ có ở sheet từng khách (CHI TIẾT không có cột này) → lấy cho đúng các ngày của báo cáo
+    const days = new Set(items.map(x => x.d));
+    if (c.ct == null) for (const s of stm) for (const x of s.cts) if (days.has(x.d))
+      items.push({ d: x.d, k: s.k, ten: s.ten, s: 'CT', tensp: 'CẤN TRỪ CÔNG NỢ', m3: 0, gia: 0, dtt: 0, dts: 0, thu: 0, ct: x.ct, bl: 0 });
+    return { kind: 'day', file: fileName, items, days: [...days].sort(), stm, nBL, dupBL, skip };
+  }
+
+  // Ghép các báo cáo ngày vào mô hình đang có: thay toàn bộ số của những ngày có trong báo cáo
+  function merge(base, reps) {
+    const D = base.dates, KH = base.kh.map(x => x.slice()), SP = base.sp.map(x => x.slice());
+    const kIdx = new Map(KH.map((x, i) => [x[0], i])), sIdx = new Map(SP.map((x, i) => [x[0], i]));
+    const days = new Set(); reps.forEach(r => r.days.forEach(d => days.add(d)));
+    const lastBase = D[D.length - 1];
+    const removed = {}; const loaiK = new Map();
+    const keep = [];
+    for (const f of base.f) {
+      const d = D[f[0]];
+      const lc = loaiK.get(f[1]) || [0, 0, 0]; lc[f[3]]++; loaiK.set(f[1], lc);
+      if (days.has(d)) { removed[d] = (removed[d] || 0) + 1; continue; }
+      keep.push([d, ...f.slice(1)]);
+    }
+    const newKh = [], newSp = [];
+    const agg = new Map();
+    // Cùng một ngày có trong nhiều file: lấy file chọn sau cùng, không cộng trùng
+    const owner = new Map(); reps.forEach((r, i) => r.days.forEach(d => owner.set(d, i)));
+    const dupDays = new Set(); reps.forEach((r, i) => r.days.forEach(d => { if (owner.get(d) !== i) dupDays.add(d); }));
+    for (const [ri, rep] of reps.entries()) for (const it of rep.items) {
+      if (owner.get(it.d) !== ri) continue;
+      if (!kIdx.has(it.k)) { kIdx.set(it.k, KH.length); KH.push([it.k, it.ten, 0, 0]); newKh.push(it.k + (it.ten ? ' – ' + it.ten : '')); }
+      if (!sIdx.has(it.s)) { sIdx.set(it.s, SP.length); SP.push([it.s, it.tensp]); newSp.push(it.s + (it.tensp ? ' – ' + it.tensp : '')); }
+      const ki = kIdx.get(it.k), si = sIdx.get(it.s);
+      const lc = loaiK.get(ki);
+      const loai = it.bl || /^BL[-_]/.test(it.k) ? 1 : lc ? lc.indexOf(Math.max(...lc)) : 0;
+      const gia = it.m3 > 0 ? Math.round(it.gia) : 0;
+      const key = it.d + '|' + ki + '|' + si + '|' + loai + '|' + gia;
+      let a = agg.get(key);
+      if (!a) { a = [it.d, ki, si, loai, 0, 0, 0, 0, 0, 0, gia]; agg.set(key, a); }
+      a[4] += it.m3; a[5] += it.dtt; a[6] += it.dts; a[7] += it.thu; a[8] += it.ct; if (it.m3 > 0) a[9]++;
+    }
+    const r2 = x => Math.round(x * 100) / 100;
+    let all = keep.concat([...agg.values()]);
+    // File đối chiếu của khách (vd đổi đơn giá): thay toàn bộ số của khách đó từ đầu tháng đến ngày cuối trong file.
+    // Chỉ áp cho tháng đang chạy; tháng cũ phải sửa trong file công nợ rồi chạy macro.
+    const stmApplied = [], stmSkipped = [];
+    const stmReps = reps.filter(r => r.kind === 'stm');
+    if (stmReps.length) {
+      const maxAll = all.reduce((m, a) => a[0] > m ? a[0] : m, '');
+      const cur = maxAll.slice(0, 7);
+      const alias = new Map(Object.entries(base.spAlias || {}));
+      SP.forEach(([c, n]) => { if (n) alias.set(norm(n), c); alias.set(norm(c), c); });
+      reps.forEach(r => r.items.forEach(it => { if (it.tensp && it.s && it.s !== '(TRỐNG)') alias.set(norm(it.tensp), it.s); }));
+      alias.set('khachhangthanhtoan', 'A00'); alias.set('cantrucongno', 'CT');
+      for (const rep of stmReps) for (const s of rep.stm) {
+        const rows = s.rows.filter(x => x.d.slice(0, 7) === cur);
+        const old = s.rows.length - rows.length;
+        if (!rows.length) { stmSkipped.push({ file: rep.file, sheet: s.sheet, k: s.k, why: 'chỉ có số tháng cũ (' + [...new Set(s.rows.map(x => x.d.slice(5, 7) + '/' + x.d.slice(0, 4)))].sort().join(', ') + ')' }); continue; }
+        const miss = [...new Set(rows.filter(x => (x.m3 || x.tien) && !alias.has(norm(x.tensp))).map(x => x.tensp))];
+        if (miss.length) { stmSkipped.push({ file: rep.file, sheet: s.sheet, k: s.k, why: 'không nhận ra sản phẩm: ' + miss.join(', ') }); continue; }
+        if (!kIdx.has(s.k)) { kIdx.set(s.k, KH.length); KH.push([s.k, s.ten, 0, 0]); newKh.push(s.k + (s.ten ? ' – ' + s.ten : '')); }
+        const ki = kIdx.get(s.k), from = cur + '-01', to = rows.reduce((m, x) => x.d > m ? x.d : m, '');
+        const lc = loaiK.get(ki), loai = /^BL[-_]/.test(s.k) ? 1 : lc ? lc.indexOf(Math.max(...lc)) : 0;
+        let before = 0, after = 0;
+        all = all.filter(a => { if (a[1] === ki && a[0] >= from && a[0] <= to) { before += a[6]; return false; } return true; });
+        const ag = new Map();
+        for (const x of rows) {
+          let sc = x.thu && !x.m3 && !x.tien ? 'A00' : x.ct && !x.m3 && !x.tien ? 'CT' : alias.get(norm(x.tensp));
+          if (!sc) continue;
+          if (!sIdx.has(sc)) { sIdx.set(sc, SP.length); SP.push([sc, x.tensp]); newSp.push(sc + ' – ' + x.tensp); }
+          const si = sIdx.get(sc), gia = x.m3 > 0 ? Math.round(x.gia) : 0, key = x.d + '|' + si + '|' + gia;
+          let a = ag.get(key); if (!a) { a = [x.d, ki, si, loai, 0, 0, 0, 0, 0, 0, gia]; ag.set(key, a); }
+          a[4] += x.m3; a[5] += x.tien / 1.1; a[6] += x.tien; a[7] += x.thu; a[8] += x.ct; if (x.m3 > 0) a[9]++;
+          after += x.tien;
+        }
+        all = all.concat([...ag.values()]);
+        stmApplied.push({ file: rep.file, sheet: s.sheet, k: s.k, from, to, before, after, old });
+      }
+    }
+    const spAlias = {}; if (stmReps.length || base.spAlias) { const al = new Map(Object.entries(base.spAlias || {})); reps.forEach(r => r.items.forEach(it => { if (it.tensp && it.s && it.s !== '(TRỐNG)') al.set(norm(it.tensp), it.s); })); al.forEach((v, k) => spAlias[k] = v); }
+    else reps.forEach(r => r.items.forEach(it => { if (it.tensp && it.s && it.s !== '(TRỐNG)') spAlias[norm(it.tensp)] = it.s; }));
+    all = all.map(a => [a[0], a[1], a[2], a[3], r2(a[4]), Math.round(a[5]), Math.round(a[6]), Math.round(a[7]), Math.round(a[8]), a[9], a[10]]);
+    const dates = [...new Set(all.map(a => a[0]))].sort();
+    const di = new Map(dates.map((d, i) => [d, i]));
+    const f = all.map(a => [di.get(a[0]), ...a.slice(1)]).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+    const dsArr = [...days].sort();
+    const now = new Date(), p2 = n => String(n).padStart(2, '0');
+    const stamp = `${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const lab = [];
+    if (dsArr.length) lab.push('báo cáo ngày ' + dsArr.map(d => d.slice(8) + '/' + d.slice(5, 7)).join(', '));
+    if (stmApplied.length) lab.push('đối chiếu ' + [...new Set(stmApplied.map(x => x.k))].join(', '));
+    const model = { ...base, dates, kh: KH, sp: SP, f, spAlias, xuat: stamp + (lab.length ? ' (' + lab.join('; ') + ')' : '') };
+    // Ngày bị thiếu giữa dữ liệu cũ và báo cáo mới
+    const gaps = [];
+    if (lastBase && dsArr.length) { const t = new Date(lastBase + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + 1);
+      const end = dsArr[dsArr.length - 1];
+      while (t.toISOString().slice(0, 10) < end) { const s = t.toISOString().slice(0, 10); if (!days.has(s)) gaps.push(s); t.setUTCDate(t.getUTCDate() + 1); } }
+    return { model, info: { days: dsArr, removed, newKh, newSp, gaps, lastBase, dupDays: [...dupDays].sort(), stmApplied, stmSkipped } };
+  }
+
+  // Số dư công nợ của từng khách đến hết ngày d (sau thuế: tồn 2025 + xuất − thu − cấn trừ)
+  function balances(m, d, strictlyBefore) {
+    const b = m.kh.map(x => x[2]);
+    for (const f of m.f) { const fd = m.dates[f[0]]; if (strictlyBefore ? fd < d : fd <= d) b[f[1]] += f[6] - f[7] - f[8]; }
+    return b;
+  }
+  function check(m, reps) {
+    const kIdx = new Map(m.kh.map((x, i) => [x[0], i]));
+    const rows = [];
+    for (const rep of reps) for (const s of rep.stm) {
+      const i = kIdx.get(s.k);
+      const last = rep.days[rep.days.length - 1] || '';
+      const to = last > (s.maxD || '') ? last : s.maxD;
+      if (!to) continue;
+      const mo = to.slice(0, 7) + '-01';
+      const row = { file: rep.file, sheet: s.sheet, k: s.k, ten: s.ten, to, sheetDk: s.dauky, sheetCl: s.conlai };
+      if (i == null || !m.kh[i][3]) { row.note = 'Chưa có trong danh sách CONGNO'; rows.push(row); continue; }
+      row.dk = balances(m, mo, true)[i]; row.cl = balances(m, to, false)[i];
+      row.okDk = s.dauky == null || Math.abs(row.dk - s.dauky) < 5;
+      row.okCl = Math.abs(row.cl - s.conlai) < 5;
+      rows.push(row);
+    }
+    // Mỗi khách chỉ so với bảng đối chiếu mới nhất (bảng cũ hơn đã bị thay)
+    const last = new Map(); rows.forEach((r, i) => { const p = last.get(r.k); if (p == null || r.to >= rows[p].to) last.set(r.k, i); });
+    return rows.filter((r, i) => last.get(r.k) === i);
+  }
+  function dayStats(reps) {
+    const out = {};
+    const owner = new Map(); reps.forEach((r, i) => r.days.forEach(d => owner.set(d, i)));
+    for (const [ri, rep] of reps.entries()) for (const it of rep.items) {
+      if (owner.get(it.d) !== ri) continue;
+      const o = out[it.d] = out[it.d] || { trips: 0, m3: 0, dts: 0, dtt: 0, thu: 0, ct: 0, kh: new Set(), bl: 0 };
+      if (it.m3 > 0) { o.trips++; o.kh.add(it.k); } o.m3 += it.m3; o.dts += it.dts; o.dtt += it.dtt; o.thu += it.thu; o.ct += it.ct; if (it.bl) o.bl += it.dts;
+    }
+    return out;
+  }
+  return { parse, merge, check, dayStats, balances };
+})();
+</script>
+
+<script src="dashboard_data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const ty = n => (n / 1e9).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' tỷ';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vnd = d => d ? d.split('-').reverse().join('/') : '—';
+let MODEL = null, LAST_OK = false, BASE = null, PENDING = [], FAILED = [];
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+
+const drop = $('drop'), fileIn = $('file');
+drop.onclick = () => fileIn.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('hover'); };
+drop.ondragleave = () => drop.classList.remove('hover');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('hover'); if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]); };
+fileIn.onchange = () => fileIn.files[0] && readFile(fileIn.files[0]);
+
+async function readFile(file) {
+  if (/\.(xlsx|xlsm|enc)$/i.test(file.name)) { dayFiles([file]); return; }
+  $('readMsg').innerHTML = '<div class="msg warn">Đang đọc ' + esc(file.name) + '…</div>';
+  readText(await file.text(), esc(file.name) + ' (' + (file.size / 1048576).toFixed(1) + ' MB)');
+}
+function readText(text, label) {
+  try {
+    const { model, report } = AK.build(AK.parseText(text));
+    MODEL = model;
+    $('readMsg').innerHTML = '<div class="msg ok">Đã đọc ' + label + ' — dữ liệu xuất lúc <b>' + esc(model.xuat || '?') + '</b>.</div>';
+    showReport(model, report);
+    LAST_OK = report.lech.length === 0;
+  } catch (err) {
+    MODEL = null;
+    $('readMsg').innerHTML = '<div class="msg bad">Không đọc được file: ' + esc(err.message) + '</div>';
+    $('checkCard').classList.add('hidden'); $('encCard').classList.add('hidden');
+  }
+}
+
+function showReport(m, r) {
+  const months = {};
+  for (const f of m.f) { const mo = m.dates[f[0]].slice(0, 7); months[mo] = months[mo] || [0, 0, 0]; months[mo][0] += f[4]; months[mo][1] += f[6]; months[mo][2] += f[7]; }
+  const st = r.stats;
+  const allOk = r.lech.length === 0;
+  let h = '<div class="grid">' +
+    `<div class="kpi"><span>Dòng TongHop đọc được</span><b>${fmt(st.rows)}</b></div>` +
+    `<div class="kpi"><span>Khoảng ngày</span><b>${vnd(st.minD)} → ${vnd(st.maxD)}</b></div>` +
+    `<div class="kpi"><span>Khách trong CONGNO</span><b>${r.soKhCN}</b></div>` +
+    `<div class="kpi"><span>File xuất lúc</span><b>${esc(m.xuat || '—')}</b></div></div>`;
+  h += `<p><span class="pill ${allOk ? 'ok' : 'bad'}">${allOk ? 'KHỚP' : 'LỆCH'}</span> Đối chiếu tồn công nợ tính lại từ TongHop với cột “Tồn Cuối Kì” sheet CONGNO (kỳ ${vnd(m.cnTu)} – trước ${vnd(m.cnDen)}): <b>${r.khop}/${r.soKhCN}</b> khách khớp.</p>`;
+  if (!allOk) {
+    h += '<table><tr><th>Mã KH</th><th>Tên</th><th class="n">Tính lại</th><th class="n">CONGNO</th><th class="n">Chênh</th></tr>' +
+      r.lech.slice(0, 30).map(x => `<tr><td>${esc(x.k)}</td><td>${esc(x.name)}</td><td class="n">${fmt(x.mine)}</td><td class="n">${fmt(x.theirs)}</td><td class="n">${fmt(x.mine - x.theirs)}</td></tr>`).join('') + '</table>' +
+      '<div class="msg warn">Thường do chưa Refresh All hoặc sheet CONGNO chưa tính lại. Kiểm tra trước khi đưa lên.</div>';
+  }
+  h += '<details open><summary>Doanh thu sau thuế &amp; thu tiền theo tháng</summary><table><tr><th>Tháng</th><th class="n">Khối lượng (m³)</th><th class="n">Doanh thu sau thuế</th><th class="n">Thu tiền</th></tr>' +
+    Object.keys(months).sort().map(k => `<tr><td>${k.slice(5)}/${k.slice(0, 4)}</td><td class="n">${fmt(months[k][0])}</td><td class="n">${fmt(months[k][1])}</td><td class="n">${fmt(months[k][2])}</td></tr>`).join('') + '</table></details>';
+  h += '<details><summary>Lưu ý chất lượng dữ liệu</summary><ul>' +
+    `<li>${r.caseMix.length} mã KH viết lẫn hoa/thường đã được gộp (vd: ${esc(r.caseMix.slice(0, 5).map(x => x[1].join('/')).join(', '))}).</li>` +
+    `<li>${r.ngoaiDS.length} mã KH có trong TongHop nhưng không có trong CONGNO → xếp nhóm “Bán lẻ / ngoài danh sách”, chỉ tính doanh thu, không tính công nợ.</li>` +
+    `<li>${st.noSP} dòng trống mã SP, ${st.noLoai} dòng trống “Loại hình bán”, ${st.skipNoDate} dòng không có ngày (bỏ qua).</li></ul></details>`;
+  $('check').innerHTML = h;
+  $('checkCard').classList.remove('hidden');
+  $('encCard').classList.remove('hidden');
+}
+
+async function makeEnc() {
+  const p1 = $('pw1').value, p2 = $('pw2').value;
+  $('pwMsg').innerHTML = '';
+  if (!MODEL) throw new Error('Chưa có dữ liệu.');
+  if (p1.length < 10) { $('pwMsg').innerHTML = '<div class="msg bad">Mật khẩu cần ít nhất 10 ký tự.</div>'; return null; }
+  if (p1 !== p2) { $('pwMsg').innerHTML = '<div class="msg bad">Hai lần nhập mật khẩu không giống nhau.</div>'; return null; }
+  if ($('pwSave').checked) ls.set('ak_cn_pw', p1); else ls.del('ak_cn_pw');
+  const out = await AKC.encrypt(MODEL, p1);
+  const test = await AKC.decrypt(out, p1);               // tự kiểm tra giải mã lại
+  if (test.f.length !== MODEL.f.length) throw new Error('Kiểm tra giải mã không khớp');
+  return out;
+}
+const ghCfg = () => { try { return JSON.parse(ls.get('ak_gh') || 'null'); } catch (e) { return null; } };
+function ghShow() {
+  const c = ghCfg();
+  $('ghState').innerHTML = c && c.token ? `<div class="msg ok">Đã kết nối: <b>${esc(c.owner)}/${esc(c.repo)}</b> (nhánh ${esc(c.branch)}, file ${esc(c.path)}). Dashboard: <a href="https://${esc(c.owner)}.github.io/${esc(c.repo)}/" target="_blank">https://${esc(c.owner)}.github.io/${esc(c.repo)}/</a></div>`
+    : '<div class="msg warn">Chưa kết nối — mở “Thiết lập / sửa kết nối” bên dưới để đẩy thẳng lên GitHub. Trong lúc chưa có, dùng nút “Chỉ tải file data.enc”.</div>';
+  $('pushBtn').disabled = !(c && c.token);
+  if (c) { $('ghOwner').value = c.owner; $('ghRepo').value = c.repo; $('ghBranch').value = c.branch; $('ghPath').value = c.path; }
+}
+async function ghApi(c, method, body) {
+  const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}` + (method === 'GET' ? '?ref=' + encodeURIComponent(c.branch) : '');
+  const r = await fetch(url, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  return r;
+}
+const ghErr = async r => { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { } return { 401: 'Token sai hoặc đã hết hạn', 403: 'Token không có quyền ghi (cần Contents: Read and write)', 404: 'Không tìm thấy repo/nhánh — kiểm tra tên tài khoản, repo, nhánh và quyền của token', 409: 'Xung đột phiên bản, bấm lại lần nữa', 422: 'Dữ liệu gửi lên không hợp lệ' }[r.status] + ` (mã ${r.status}${m ? ': ' + esc(m) : ''})`; };
+async function ghPush(c, text) {
+  let sha;
+  const g = await ghApi(c, 'GET');
+  if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(await ghErr(g));
+  const p = await ghApi(c, 'PUT', { message: 'Cập nhật dữ liệu dashboard ' + (MODEL.xuat || ''), content: btoa(text), branch: c.branch, ...(sha ? { sha } : {}) });
+  if (!p.ok) throw new Error(await ghErr(p));
+}
+$('ghSave').onclick = () => {
+  const old = ghCfg() || {};
+  const c = { owner: $('ghOwner').value.trim(), repo: $('ghRepo').value.trim(), branch: $('ghBranch').value.trim() || 'main', path: $('ghPath').value.trim() || 'data.enc', token: $('ghToken').value.trim() || old.token };
+  if (!c.owner || !c.repo || !c.token) { $('ghMsg').innerHTML = '<div class="msg bad">Cần điền tài khoản, repo và token.</div>'; return; }
+  ls.set('ak_gh', JSON.stringify(c)); $('ghToken').value = ''; $('ghMsg').innerHTML = '<div class="msg ok">Đã lưu kết nối.</div>'; ghShow();
+};
+$('ghTest').onclick = async () => {
+  const c = ghCfg(); if (!c) { $('ghMsg').innerHTML = '<div class="msg bad">Chưa lưu kết nối.</div>'; return; }
+  $('ghMsg').innerHTML = '<div class="msg warn">Đang kiểm tra…</div>';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`, { headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(await ghErr(r));
+    const j = await r.json();
+    $('ghMsg').innerHTML = j.permissions && j.permissions.push ? '<div class="msg ok">Kết nối tốt, token có quyền ghi vào repo.</div>' : '<div class="msg bad">Đọc được repo nhưng token không có quyền ghi.</div>';
+  } catch (e) { $('ghMsg').innerHTML = '<div class="msg bad">' + (e.message || e) + '</div>'; }
+};
+$('ghClear').onclick = () => { ls.del('ak_gh'); ghShow(); $('ghMsg').innerHTML = '<div class="msg ok">Đã xóa kết nối khỏi máy.</div>'; };
+$('pushBtn').onclick = async () => {
+  const c = ghCfg(); if (!c) return;
+  if (!LAST_OK && !confirm('Bảng kiểm tra đang báo LỆCH. Vẫn đẩy lên?')) return;
+  const btn = $('pushBtn'); btn.disabled = true; btn.textContent = 'Đang mã hóa…';
+  try {
+    const out = await makeEnc(); if (!out) return;
+    btn.textContent = 'Đang đẩy lên GitHub…';
+    await ghPush(c, out);
+    BASE = MODEL;
+    $('encMsg').innerHTML = `<div class="msg ok">Đã đẩy <b>data.enc</b> lên ${esc(c.owner)}/${esc(c.repo)} lúc ${new Date().toLocaleTimeString('vi-VN')}. Khoảng 1–2 phút sau mở <a href="https://${esc(c.owner)}.github.io/${esc(c.repo)}/" target="_blank">dashboard</a> (Ctrl+F5) là có số mới.</div>`;
+  } catch (err) {
+    $('encMsg').innerHTML = '<div class="msg bad">Không đẩy được: ' + (err.message || err) + '<br>Có thể dùng nút “Chỉ tải file data.enc” rồi upload bằng tay.</div>';
+  } finally { btn.disabled = false; btn.textContent = 'Mã hóa & đẩy lên GitHub'; }
+};
+$('encBtn').onclick = async () => {
+  const btn = $('encBtn'); btn.disabled = true; btn.textContent = 'Đang mã hóa…';
+  try {
+    const out = await makeEnc(); if (!out) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
+    a.download = 'data.enc'; document.body.appendChild(a); a.click(); a.remove();
+    $('encMsg').innerHTML = `<div class="msg ok">Đã tạo <b>data.enc</b> (${(out.length / 1024).toFixed(0)} KB). Upload file này lên GitHub theo bước 4.</div>`;
+  } catch (err) {
+    $('encMsg').innerHTML = '<div class="msg bad">Lỗi mã hóa: ' + esc(err.message) + '</div>';
+  } finally { btn.disabled = false; btn.textContent = 'Chỉ tải file data.enc'; }
+};
+
+// ===== Cập nhật nhanh bằng file báo cáo ngày =====
+const dropDay = $('dropDay'), fileDay = $('fileDay');
+dropDay.onclick = () => fileDay.click();
+dropDay.ondragover = e => { e.preventDefault(); dropDay.classList.add('hover'); };
+dropDay.ondragleave = () => dropDay.classList.remove('hover');
+dropDay.ondrop = e => { e.preventDefault(); dropDay.classList.remove('hover'); dayFiles([...e.dataTransfer.files]); };
+fileDay.onchange = () => { dayFiles([...fileDay.files]); fileDay.value = ''; };
+$('dayGo').onclick = () => dayRun();
+let ENC_LOCAL = null;
+const dmsg = (cls, html) => { $('dayMsg').innerHTML = `<div class="msg ${cls}">${html}</div>`; };
+
+async function dayFiles(files) {
+  PENDING = []; ENC_LOCAL = null;
+  try {
+    FAILED = [];
+    for (const f of files) {
+      if (/\.enc$/i.test(f.name)) { ENC_LOCAL = await f.text(); continue; }
+      dmsg('warn', 'Đang đọc ' + esc(f.name) + '…');
+      try { PENDING.push(AKD.parse(await AKX.read(await f.arrayBuffer()), f.name)); }
+      catch (e) { FAILED.push(esc(e.message || String(e))); }
+    }
+    if (!PENDING.length) {
+      if (FAILED.length) { dmsg('bad', 'Không file nào dùng được:<br>' + FAILED.join('<br>')); return; }
+      if (ENC_LOCAL) { BASE = null; dmsg('ok', 'Đã nhận file data.enc. Giờ kéo file báo cáo ngày vào.'); } return;
+    }
+    const sk = r => (r.kind === 'stm' ? 'z' : '') + (r.days[0] || '');
+    PENDING.sort((a, b) => sk(a) < sk(b) ? -1 : sk(a) > sk(b) ? 1 : 0);
+    await dayRun();
+  } catch (err) { dmsg('bad', 'Không đọc được file: ' + esc(err.message || err)); }
+}
+
+async function getBase(pw) {
+  if (BASE && !ENC_LOCAL) return BASE;
+  let text = ENC_LOCAL, from = 'file data.enc vừa kéo vào';
+  if (!text) {
+    const c = ghCfg();
+    if (!c || !c.token) throw new Error('Chưa kết nối GitHub nên không lấy được dữ liệu đang có. Mở mục “Kết nối GitHub” bên dưới để thiết lập, hoặc kéo file báo cáo ngày cùng với file <b>data.enc</b> hiện tại vào ô trên.');
+    dmsg('warn', 'Đang lấy dữ liệu đang có từ GitHub…');
+    const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(c.branch)}`;
+    const r = await fetch(url, { cache: 'no-store', headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+    if (r.status === 404) throw new Error('Trên GitHub chưa có file ' + esc(c.path) + '. Lần đầu hãy dùng cách đầy đủ (bước 1) để tạo dữ liệu cả năm.');
+    if (!r.ok) throw new Error('Không lấy được dữ liệu từ GitHub: ' + await ghErr(r));
+    text = await r.text(); from = 'GitHub (' + esc(c.owner) + '/' + esc(c.repo) + ')';
+  }
+  dmsg('warn', 'Đang mở dữ liệu…');
+  let m;
+  try { m = await AKC.decrypt(text, pw); } catch (e) { throw new Error('Sai mật khẩu, hoặc file data.enc không đúng.'); }
+  if (!m || !m.f || !m.dates) throw new Error('Dữ liệu đang có không đúng định dạng.');
+  BASE = m; BASE._from = from; ENC_LOCAL = null;
+  return BASE;
+}
+
+async function dayRun() {
+  if (!PENDING.length) { dmsg('warn', 'Kéo file báo cáo ngày vào ô trên trước.'); return; }
+  const pw = $('dpw').value || ls.get('ak_cn_pw') || '';
+  if (!pw && !(BASE && !ENC_LOCAL)) { $('dayPwBox').classList.remove('hidden'); dmsg('warn', 'Nhập mật khẩu xem dashboard rồi bấm <b>Ghép vào dữ liệu</b>.'); $('dpw').focus(); return; }
+  try {
+    const base = await getBase(pw);
+    $('dayPwBox').classList.add('hidden');
+    if (pw) { $('pw1').value = pw; $('pw2').value = pw; }
+    const { model, info } = AKD.merge(base, PENDING);
+    const rows = AKD.check(model, PENDING);
+    MODEL = model;
+    LAST_OK = rows.every(r => r.note || (r.okDk && r.okCl));
+    dmsg('ok', `Đã ghép ${PENDING.map(p => '<b>' + esc(p.file) + '</b>').join(', ')} vào dữ liệu lấy từ ${base._from || 'lần đẩy trước'}. Xem kết quả kiểm tra ở bước 2, rồi bấm <b>Mã hóa &amp; đẩy lên GitHub</b> ở bước 3.`);
+    showDayReport(model, info, rows, AKD.dayStats(PENDING));
+    $('checkCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    if (/Sai mật khẩu/.test(err.message)) $('dayPwBox').classList.remove('hidden');
+    dmsg('bad', err.message || String(err));
+  }
+}
+
+function showDayReport(m, info, rows, st) {
+  let h = '';
+  for (const d of info.days) {
+    const o = st[d];
+    h += `<div class="grid">` +
+      `<div class="kpi"><span>Ngày báo cáo</span><b>${vnd(d)}</b></div>` +
+      `<div class="kpi"><span>Số chuyến · khối lượng</span><b>${fmt(o.trips)} · ${o.m3.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} m³</b></div>` +
+      `<div class="kpi"><span>Doanh thu sau thuế</span><b>${fmt(o.dts)}</b>${o.bl ? `<span>trong đó bán lẻ ${fmt(o.bl)}</span>` : ''}</div>` +
+      `<div class="kpi"><span>Khách thanh toán</span><b>${fmt(o.thu)}</b>${o.ct ? `<span>cấn trừ ${fmt(o.ct)}</span>` : ''}</div>` +
+      `<div class="kpi"><span>Khách lấy hàng</span><b>${o.kh.size}</b></div></div>`;
+  }
+  const chk = rows.filter(r => !r.note), bad = chk.filter(r => !(r.okDk && r.okCl));
+  h += `<p><span class="pill ${bad.length ? 'bad' : 'ok'}">${bad.length ? 'LỆCH' : 'KHỚP'}</span> Đối chiếu số dư sau khi ghép với sheet từng khách trong báo cáo (dòng “Đầu Kỳ” và “Còn Lại”): <b>${chk.length - bad.length}/${chk.length}</b> khách khớp.</p>`;
+  if (bad.length) {
+    const sameDiff = r => r.okDk === false && Math.abs((r.cl - r.sheetCl) - (r.dk - r.sheetDk)) < 5;
+    h += '<table><tr><th>Mã KH</th><th>Sheet</th><th class="n">Đầu kỳ: dashboard</th><th class="n">Đầu kỳ: báo cáo</th><th class="n">Còn lại: dashboard</th><th class="n">Còn lại: báo cáo</th><th class="n">Chênh</th></tr>' +
+      bad.map(r => `<tr><td>${esc(r.k)}</td><td>${esc(r.sheet)}</td><td class="n">${fmt(r.dk)}</td><td class="n">${fmt(r.sheetDk)}</td><td class="n">${fmt(r.cl)}</td><td class="n">${fmt(r.sheetCl)}</td><td class="n">${fmt(r.cl - r.sheetCl)}</td></tr>`).join('') + '</table>';
+    h += bad.every(sameDiff)
+      ? '<div class="msg warn">Số phát sinh trong tháng của các khách này khớp với báo cáo; chênh lệch có từ trước tháng này (số dư đầu kỳ khác nhau). Thường là do số tháng trước trong file công nợ đã được sửa nhưng chưa xuất lại bằng macro. Vẫn đẩy lên được; khi rảnh chạy lại macro từ file công nợ (bước 1) là hết lệch.</div>'
+      : '<div class="msg warn">Có khách lệch ngay trong số phát sinh của tháng. Kiểm tra xem dashboard có thiếu file của ngày nào trước đó không (xem mục bên dưới), hoặc báo cáo ngày có dòng nào bị sửa tay.</div>';
+  }
+  const notes = [];
+  if (FAILED.length) notes.push('<b>Bỏ qua file không đọc được:</b> ' + FAILED.join('; '));
+  for (const x of info.stmApplied || []) notes.push(`<b>Đã áp bảng đối chiếu ${esc(x.k)}</b> (${esc(x.file)}): thay số của khách này từ ${vnd(x.from)} đến ${vnd(x.to)}, doanh thu sau thuế ${fmt(x.before)} → ${fmt(x.after)} (chênh ${fmt(x.after - x.before)}).` + (x.old ? ` Bỏ qua ${x.old} dòng của tháng cũ.` : ''));
+  const skG = new Map(); for (const x of info.stmSkipped || []) { const g = x.file + '|' + x.k; if (!skG.has(g)) skG.set(g, { ...x, sheets: [] }); skG.get(g).sheets.push(x.sheet + ': ' + x.why); }
+  for (const x of skG.values()) notes.push(`<b>Không áp</b> bảng đối chiếu ${esc(x.k)} (${esc(x.file)}): ${x.sheets.map(esc).join('; ')}. Dashboard chỉ sửa được số của tháng đang chạy; số tháng cũ cần sửa trong file công nợ rồi chạy macro (bước 1). Bảng đối chiếu mới nhất của khách này vẫn được dùng để kiểm tra số dư ở trên.`);
+  const rm = Object.entries(info.removed);
+  if (rm.length) notes.push('Ngày ' + rm.map(([d, n]) => vnd(d) + ` (${n} dòng)`).join(', ') + ' đã có số trên dashboard → được <b>thay bằng số trong báo cáo</b>, không cộng trùng.');
+  if (info.gaps.length) notes.push('<b>Chưa có số các ngày:</b> ' + info.gaps.map(vnd).join(', ') + '. Nếu những ngày này có bán hàng, kéo thêm file báo cáo của ngày đó vào.');
+  const nkC = info.newKh.filter(x => !/^BL[-_]/.test(x)), nkB = info.newKh.length - nkC.length;
+  if (nkC.length) notes.push('<b>Mã khách mới</b> chưa có trong danh sách CONGNO (dashboard tạm xếp vào nhóm bán lẻ, chỉ tính doanh thu): ' + nkC.map(esc).join('; ') + '. Thêm khách vào file công nợ rồi chạy macro (bước 1) để tính công nợ.');
+  if (nkB) notes.push(nkB + ' khách bán lẻ mới.');
+  if (info.newSp.length) notes.push('Mã sản phẩm mới: ' + info.newSp.map(esc).join('; ') + '.');
+  const nc = rows.filter(r => r.note && !/^BL[-_]/.test(r.k));
+  if (nc.length) notes.push('Sheet khách không đối chiếu được: ' + nc.map(r => esc(r.sheet) + ' (' + esc(r.k) + ')').join(', ') + ' – mã không có trong CONGNO.');
+  if (info.dupDays && info.dupDays.length) notes.push('<b>Có nhiều file cùng ngày</b> ' + info.dupDays.map(vnd).join(', ') + ': chỉ lấy file chọn sau cùng, không cộng trùng.');
+  const dup = PENDING.reduce((s, p) => s + p.dupBL, 0); if (dup) notes.push(dup + ' phiếu ở sheet BÁN LẺ trùng với CHI TIẾT đã được bỏ qua.');
+  const sk = PENDING.flatMap(p => p.skip.map(x => esc(p.file) + ' dòng ' + x)); if (sk.length) notes.push('Bỏ qua dòng thiếu ngày hoặc mã khách: ' + sk.slice(0, 10).join(', ') + (sk.length > 10 ? '…' : '') + '.');
+  if (notes.length) h += '<ul>' + notes.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+  h += `<p style="color:var(--ink2)">Sau khi ghép, dashboard có số đến <b>${vnd(m.dates[m.dates.length - 1])}</b>.</p>`;
+  $('check').innerHTML = h;
+  $('checkCard').classList.remove('hidden');
+  $('encCard').classList.remove('hidden');
+}
+// Khởi động: nạp mật khẩu đã nhớ, kết nối GitHub, và dữ liệu macro vừa xuất (dashboard_data.js)
+(() => {
+  const pw = ls.get('ak_cn_pw'); if (pw) { $('pw1').value = pw; $('pw2').value = pw; $('pwSave').checked = true; $('dpw').value = pw; }
+  ghShow();
+  if (window.AKDATA_TEXT) readText(window.AKDATA_TEXT, 'dữ liệu macro vừa xuất (dashboard_data.js)');
+})();
+</script>
+</body>
+</html>
